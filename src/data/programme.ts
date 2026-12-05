@@ -47,8 +47,11 @@ export type Jour = {
  * (samedi), full body (dimanche). Il alterne haut et bas : les jambes ne tombent jamais deux jours
  * de suite et les deux séances lourdes de haut du corps sont séparées de 48 h.
  *
- * Durées : jeudi et vendredi sont des séances COURTES (≈ 30 min, tout en paires) ; samedi et dimanche
- * sont des séances COMPLÈTES, car le week-end il y a le temps : ne pas les raccourcir.
+ * Durées : jeudi et vendredi sont plus courts ; samedi et dimanche sont des séances COMPLÈTES, car
+ * le week-end il y a le temps : ne pas les raccourcir.
+ * PAS D'ENCHAÎNEMENTS NI DE SUPERSETS : la salle est partagée, on ne monopolise pas deux machines.
+ * Un exercice à la fois, avec son repos. Le mécanisme `enchainement` reste dans le code mais n'est
+ * plus utilisé.
  *
  * `id` est l'identité STABLE d'une séance : les temps de repos personnalisés (clé « id:exercice »),
  * la séance en cours et les exceptions datées s'y rattachent. `jour` est le jour où elle a lieu.
@@ -95,64 +98,56 @@ export const SEMAINE: Jour[] = [
     type: 'seance',
     resume: 'Épaules, dos, pecs, biceps, triceps',
     court: 'haut du corps',
-    duree: '≈ 30-35 min',
-    note: 'Presque autant de séries qu’une séance complète (24), en deux fois moins de temps : les exercices sont enchaînés par paires, donc le repos est partagé. Charge lourde ; dernière série à l’échec sur les tirages et l’isolation ; sur le développé couché et le militaire, tu gardes 1 à 2 répétitions en réserve. Une série d’échauffement légère avant le premier gros exercice.',
+    duree: '≈ 50 min',
+    note: 'Séance dense, sans enchaînements : un seul poste à la fois, pour ne pas bloquer deux machines à la salle. Repos serrés (45 à 120 s). Charge lourde ; dernière série à l’échec sur les tirages et l’isolation ; sur le développé couché et le militaire, tu gardes 1 à 2 répétitions en réserve. Une série d’échauffement légère avant le premier gros exercice.',
     blocs: [
       {
-        titre: 'Enchaînement 1 · Épaules et dos',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 75 s après la paire.',
+        titre: 'Épaules et dos',
         exercices: [
-          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '6-8', reposSecondes: 0 },
+          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '6-8', reposSecondes: 120 },
           {
             exerciceId: 'tirage-vertical',
             series: 3,
             reps: '8-10',
-            reposSecondes: 75,
+            reposSecondes: 90,
             echec: 'derniere',
           },
         ],
       },
       {
-        titre: 'Enchaînement 2 · Pecs et dos',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 75 s après la paire.',
+        titre: 'Pecs et dos',
         exercices: [
-          { exerciceId: 'developpe-couche-barre', series: 3, reps: '6-8', reposSecondes: 0 },
+          { exerciceId: 'developpe-couche-barre', series: 3, reps: '6-8', reposSecondes: 120 },
           {
             exerciceId: 'tirage-horizontal',
             series: 3,
             reps: '8-10',
-            reposSecondes: 75,
+            reposSecondes: 90,
             echec: 'derniere',
           },
         ],
       },
       {
-        titre: 'Enchaînement 3 · Épaules et dos (finition)',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 45 s après la paire.',
+        titre: 'Épaules et dos (finition)',
         exercices: [
           {
             exerciceId: 'elevations-laterales',
             series: 3,
             reps: '12-15',
-            reposSecondes: 0,
+            reposSecondes: 60,
             echec: 'derniere',
           },
           { exerciceId: 'face-pull', series: 3, reps: '15', reposSecondes: 45 },
         ],
       },
       {
-        titre: 'Enchaînement 4 · Bras',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 60 s après la paire.',
+        titre: 'Bras',
         exercices: [
           {
             exerciceId: 'curl-halteres-alternes',
             series: 3,
             reps: '10-12',
-            reposSecondes: 0,
+            reposSecondes: 60,
             echec: 'derniere',
           },
           {
@@ -185,20 +180,18 @@ export const SEMAINE: Jour[] = [
     type: 'seance',
     resume: 'Jambes uniquement',
     court: 'jambes',
-    duree: '≈ 30-35 min',
-    note: 'Les mêmes 15 séries qu’une séance complète, en moins de temps : le squat est enchaîné aux mollets et les fentes au curl des ischios, donc le repos est partagé. Tu gardes 1 à 2 répétitions en réserve sur le squat et le soulevé de terre roumain ; dernière série à l’échec sur les mollets et le curl des ischios. Une série d’échauffement légère avant le squat.',
+    duree: '≈ 40 min',
+    note: 'Séance sans enchaînements : un seul poste à la fois, pour ne pas bloquer deux machines à la salle. Tu gardes 1 à 2 répétitions en réserve sur le squat et le soulevé de terre roumain ; dernière série à l’échec sur les mollets et le curl des ischios. Une série d’échauffement légère avant le squat.',
     blocs: [
       {
-        titre: 'Enchaînement 1 · Squat et mollets',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 120 s après la paire.',
+        titre: 'Squat et mollets',
         exercices: [
-          { exerciceId: 'squat-ou-presse', series: 3, reps: '6-8', reposSecondes: 0 },
+          { exerciceId: 'squat-ou-presse', series: 3, reps: '6-8', reposSecondes: 150 },
           {
             exerciceId: 'mollets-debout',
             series: 3,
             reps: '12-15',
-            reposSecondes: 120,
+            reposSecondes: 60,
             echec: 'derniere',
           },
         ],
@@ -209,22 +202,20 @@ export const SEMAINE: Jour[] = [
         ],
       },
       {
-        titre: 'Enchaînement 2 · Fentes et ischios',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 90 s après la paire.',
+        titre: 'Fentes et ischios',
         exercices: [
           {
             exerciceId: 'fentes-marchees',
             series: 3,
             reps: '10',
-            reposSecondes: 0,
+            reposSecondes: 90,
             note: 'par jambe',
           },
           {
             exerciceId: 'leg-curl',
             series: 3,
             reps: '10-12',
-            reposSecondes: 90,
+            reposSecondes: 60,
             echec: 'derniere',
           },
         ],
@@ -250,7 +241,7 @@ export const SEMAINE: Jour[] = [
     type: 'seance',
     resume: 'Tractions, dips, biceps, abdos + footing',
     court: 'tractions',
-    duree: '≈ 55 min + 20 min',
+    duree: '≈ 60 min + 20 min',
     note: 'Ta séance pour progresser aux tractions et aux dips (avec de l’aide, puis les descentes lentes), tout en travaillant épaules, biceps et abdos. Le soir, un peu après la salle : footing facile de 20 min.',
     blocs: [
       {
@@ -267,32 +258,28 @@ export const SEMAINE: Jour[] = [
         ],
       },
       {
-        titre: 'Enchaînement 1 · Descentes lentes',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 120 s après la paire.',
+        titre: 'Descentes lentes',
         exercices: [
           {
             exerciceId: 'negatives-tractions',
             series: 3,
             reps: '3-5',
-            reposSecondes: 0,
+            reposSecondes: 90,
             note: 'descente en 5 s',
           },
           {
             exerciceId: 'negatives-dips',
             series: 3,
             reps: '3-5',
-            reposSecondes: 120,
+            reposSecondes: 90,
             note: 'descente en 5 s',
           },
         ],
       },
       {
-        titre: 'Enchaînement 2 · Épaules et biceps',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 75 s après la paire.',
+        titre: 'Épaules et biceps',
         exercices: [
-          { exerciceId: 'elevations-laterales', series: 3, reps: '12-15', reposSecondes: 0 },
+          { exerciceId: 'elevations-laterales', series: 3, reps: '12-15', reposSecondes: 60 },
           {
             exerciceId: 'curl-biceps-barre',
             series: 3,
@@ -303,11 +290,9 @@ export const SEMAINE: Jour[] = [
         ],
       },
       {
-        titre: 'Enchaînement 3 · Abdos',
-        enchainement: true,
-        note: '0 s entre les deux exercices, 60 s après la paire.',
+        titre: 'Abdos',
         exercices: [
-          { exerciceId: 'releves-jambes-suspendu', series: 3, reps: '12', reposSecondes: 0 },
+          { exerciceId: 'releves-jambes-suspendu', series: 3, reps: '12', reposSecondes: 60 },
           { exerciceId: 'crunch-poulie-haute', series: 3, reps: '15', reposSecondes: 60 },
         ],
       },
@@ -509,9 +494,9 @@ export const REGLES = [
       'Tu t’arrêtes quand tu ne peux plus faire une répétition propre. Sur les gros exercices (développé couché, squat, développé militaire, soulevé de terre roumain), tu t’arrêtes 1 à 2 répétitions avant l’échec.',
   },
   {
-    titre: 'Enchaînement',
+    titre: 'Un poste à la fois',
     texte:
-      'Une série du premier exercice, puis une série du second sans repos, et seulement ensuite le repos indiqué, avant de recommencer.',
+      'Pas d’enchaînements : la salle est partagée. Tu fais toutes les séries d’un exercice, avec son repos, avant de passer au suivant.',
   },
   {
     titre: 'Progression',
