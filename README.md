@@ -25,11 +25,11 @@ ce contexte (dev local, hébergement statique), elle retombe sur le `localStorag
 ## Les quatre onglets
 
 **Programme** — la salle n'est possible que du **jeudi au dimanche** ; lundi, mardi et mercredi sont
-des jours de **repos complet**. **Jeudi et vendredi sont plus courts** (≈ 50 et ≈ 40 min, un seul
+des jours de **repos complet**. **Jeudi et vendredi sont plus courts** (≈ 55 et ≈ 40 min, un seul
 poste à la fois) ; **samedi et dimanche sont des séances complètes**, car le week-end il y a le
 temps. On ne court jamais *avant* la salle, mais on peut courir *après* : le samedi et le dimanche,
 un footing facile clôt la journée, le soir, après la séance et sa marche inclinée. **Jeudi** :
-**Haut du corps** (lourd : développé militaire, tirage vertical, développé couché, tirage
+**Haut du corps** (lourd : développé militaire, tirage vertical, développé incliné aux haltères, écartés à la poulie, tirage
 horizontal, élévations latérales, tirage à la corde, curl aux haltères, extensions triceps).
 **Vendredi** : **Bas du corps** (uniquement les jambes : squat ou presse, mollets, soulevé de terre
 roumain, fentes, curl des ischios). **Samedi** : **Tractions · Dips · Abdos** (≈ 60 min : tractions

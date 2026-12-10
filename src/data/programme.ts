@@ -98,8 +98,8 @@ export const SEMAINE: Jour[] = [
     type: 'seance',
     resume: 'Épaules, dos, pecs, biceps, triceps',
     court: 'haut du corps',
-    duree: '≈ 50 min',
-    note: 'Séance dense, sans enchaînements : un seul poste à la fois, pour ne pas bloquer deux machines à la salle. Repos serrés (45 à 120 s). Charge lourde ; dernière série à l’échec sur les tirages et l’isolation ; sur le développé couché et le militaire, tu gardes 1 à 2 répétitions en réserve. Une série d’échauffement légère avant le premier gros exercice.',
+    duree: '≈ 55 min',
+    note: 'Séance dense, sans enchaînements : un seul poste à la fois, pour ne pas bloquer deux machines à la salle. Repos serrés (45 à 120 s). Charge lourde ; dernière série à l’échec sur les tirages et l’isolation ; sur le développé incliné et le militaire, tu gardes 1 à 2 répétitions en réserve. Une série d’échauffement légère avant le premier gros exercice.',
     blocs: [
       {
         titre: 'Épaules et dos',
@@ -117,7 +117,14 @@ export const SEMAINE: Jour[] = [
       {
         titre: 'Pecs et dos',
         exercices: [
-          { exerciceId: 'developpe-couche-barre', series: 3, reps: '6-8', reposSecondes: 120 },
+          { exerciceId: 'developpe-incline-halteres', series: 3, reps: '8-10', reposSecondes: 120 },
+          {
+            exerciceId: 'ecartes-poulie',
+            series: 2,
+            reps: '12-15',
+            reposSecondes: 60,
+            echec: 'derniere',
+          },
           {
             exerciceId: 'tirage-horizontal',
             series: 3,
@@ -491,7 +498,7 @@ export const REGLES = [
   {
     titre: 'Jusqu’à l’échec',
     texte:
-      'Tu t’arrêtes quand tu ne peux plus faire une répétition propre. Sur les gros exercices (développé couché, squat, développé militaire, soulevé de terre roumain), tu t’arrêtes 1 à 2 répétitions avant l’échec.',
+      'Tu t’arrêtes quand tu ne peux plus faire une répétition propre. Sur les gros exercices (développé incliné, squat, développé militaire, soulevé de terre roumain), tu t’arrêtes 1 à 2 répétitions avant l’échec.',
   },
   {
     titre: 'Un poste à la fois',

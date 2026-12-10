@@ -8,6 +8,16 @@ export const ETAPES: Record<string, string[]> = {
     'Inspire et descends la barre en 2 s vers le bas des pectoraux, coudes à 45-60° du buste.',
     'Pousse en expirant jusqu’à l’extension complète, sans décoller les fessiers du banc.',
   ],
+  'developpe-incline-halteres': [
+    'Banc incliné à 30°, omoplates serrées : haltères au-dessus du haut des pectoraux, bras tendus.',
+    'Descends en 2-3 s jusqu’à sentir l’étirement des pectoraux, coudes à 45-60° du buste.',
+    'Pousse en expirant jusqu’à l’extension, sans claquer les haltères.',
+  ],
+  'ecartes-poulie': [
+    'Mains aux poignées, bras ouverts à hauteur d’épaules, coudes à peine fléchis : étirement des pectoraux.',
+    'Rapproche les mains devant la poitrine en serrant les pectoraux, coudes fixes.',
+    'Reviens en 3 s jusqu’à l’étirement, sans laisser la charge tirer sur les épaules.',
+  ],
   'chest-press-incline-machine': [
     'Siège réglé pour avoir les poignées au niveau du haut des pectoraux, dos et omoplates collés au dossier.',
     'Pousse jusqu’à l’extension, en gardant une petite flexion des coudes à la fin.',

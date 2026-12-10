@@ -124,6 +124,68 @@ export const ANIMATIONS: Record<string, Animation> = {
     ],
   },
 
+  'developpe-incline-halteres': {
+    vue: 'cote',
+    materiel: ['sol', 'banc-incline', 'halteres'],
+    phases: [
+      {
+        nom: 'Bras tendus',
+        duree: 900,
+        pose: {
+          hanche: [112, 126],
+          torse: -58,
+          brasHaut: 128,
+          brasBas: 132,
+          cuisse: 52,
+          tibia: 8,
+          pied: 90,
+          cuisseLoin: 46,
+          tibiaLoin: 10,
+        },
+      },
+      {
+        nom: 'Descente contrôlée',
+        duree: 1300,
+        pose: {
+          hanche: [112, 126],
+          torse: -58,
+          brasHaut: 74,
+          brasBas: 158,
+          cuisse: 52,
+          tibia: 8,
+          pied: 90,
+          cuisseLoin: 46,
+          tibiaLoin: 10,
+        },
+      },
+      {
+        nom: 'Poussée',
+        duree: 900,
+        pose: {
+          hanche: [112, 126],
+          torse: -58,
+          brasHaut: 128,
+          brasBas: 132,
+          cuisse: 52,
+          tibia: 8,
+          pied: 90,
+          cuisseLoin: 46,
+          tibiaLoin: 10,
+        },
+      },
+    ],
+  },
+
+  'ecartes-poulie': {
+    vue: 'face',
+    materiel: [],
+    phases: [
+      { nom: 'Bras ouverts, pecs étirés', duree: 900, pose: debout({ brasHaut: 92, brasBas: 100 }) },
+      { nom: 'Mains rapprochées, pecs serrés', duree: 900, pose: debout({ brasHaut: 34, brasBas: 22 }) },
+      { nom: 'Retour lent', duree: 1200, pose: debout({ brasHaut: 92, brasBas: 100 }) },
+    ],
+  },
+
   'chest-press-incline-machine': {
     vue: 'cote',
     materiel: ['sol', 'banc-incline', 'machine'],
