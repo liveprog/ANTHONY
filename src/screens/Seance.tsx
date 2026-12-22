@@ -6,20 +6,23 @@ import { Bouton, Carte, Etiquette, Stat, Titre, Vide } from '../components/Ui'
 import {
   JOURS_PAR_ID,
   SEMAINE,
-  estEnchaine,
-  exerciceEnchaineApres,
   exceptionPour,
   jourDuJour,
+  libelleCycle,
+  libellePrescription,
   libelleRepos,
   nomDuJour,
   toutesLesPrescriptions,
   type Prescription,
 } from '../data/programme'
 import { exercice } from '../data/exercices'
-import { lancerChrono } from '../lib/chrono'
+import { arreterChrono, lancerChrono, useChrono } from '../lib/chrono'
+import InfoCharge from '../components/InfoCharge'
+import { basDeFourchette, infoCharge } from '../lib/progression'
+import { Compteur } from '../components/Ui'
 import {
   dateDuJour,
-  dernieresSeries,
+  definirRepos,
   identifiant,
   recordsBattus,
   reposDe,
@@ -31,15 +34,15 @@ import {
   useSeances,
   volumeSeance,
 } from '../lib/donnees'
-import { nombre } from '../lib/format'
+import { formaterDuree, nombre } from '../lib/format'
 import { EtiquetteEchec } from './JourDetail'
 import type { SeanceLog, SerieLog } from '../lib/types'
 
-/** « 6-8 » -> 6 ; « max » -> 0 ; « 45 s » -> 0 rep et 45 s. */
+/** « 6-8 » -> 6 ; « 45 secondes » -> 45 s ; « 30 minutes » -> 1 800 s. */
 function ciblesDepuisReps(reps: string): { reps: number; secondes: number } {
   const minutes = reps.match(/(\d+)(?:\s*-\s*(\d+))?\s*min/)
   if (minutes) return { reps: 0, secondes: Number(minutes[1]) * 60 }
-  const sec = reps.match(/(\d+)\s*s\b/)
+  const sec = reps.match(/(\d+)\s*s(?:econdes?)?\b/)
   if (sec) return { reps: 0, secondes: Number(sec[1]) }
   const n = reps.match(/\d+/)
   return { reps: n ? Number(n[0]) : 0, secondes: 0 }
@@ -48,9 +51,24 @@ function ciblesDepuisReps(reps: string): { reps: number; secondes: number } {
 function creerSeance(jourId: string, seancesPassees: SeanceLog[]): SeanceLog {
   const jour = JOURS_PAR_ID[jourId]
   const exercices = toutesLesPrescriptions(jour).map((p: Prescription) => {
-    const derniere = dernieresSeries(p.exerciceId, seancesPassees)
+    const { derniere, proposition } = infoCharge(p.exerciceId, p, seancesPassees)
     const cible = ciblesDepuisReps(p.reps)
     const series: SerieLog[] = Array.from({ length: p.series }, (_, i) => {
+      // Durée (marche, footing) : toujours la durée du programme.
+      if (exercice(p.exerciceId).saisie === 'temps') {
+        return { poids: 0, reps: 0, secondes: cible.secondes, validee: false }
+      }
+      // Haut de la fourchette atteint : charge proposée, on repart du bas de la fourchette.
+      // Première fois : charge de départ du programme (35 kg d'assistance aux tractions).
+      if (proposition.genre === 'hausse' || proposition.genre === 'depart') {
+        return {
+          poids: proposition.charge,
+          reps: basDeFourchette(p.reps) || cible.reps,
+          secondes: 0,
+          validee: false,
+        }
+      }
+      // Sinon : même charge et mêmes répétitions que la dernière séance.
       const ref = derniere?.[i] ?? derniere?.[derniere.length - 1]
       return {
         poids: ref?.poids ?? 0,
@@ -73,49 +91,99 @@ function creerSeance(jourId: string, seancesPassees: SeanceLog[]): SeanceLog {
 function ChampNombre({
   valeur,
   onChange,
-  suffixe,
+  libelle,
   pas,
   aria,
 }: {
   valeur: number
   onChange: (v: number) => void
-  suffixe: string
+  libelle: string
   pas: number
   aria: string
 }) {
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex flex-col items-center gap-0.5">
+      <span className="text-[10px] font-semibold text-white/40 leading-none">{libelle}</span>
+      <div className="flex items-center gap-1">
+        <button
+          type="button"
+          aria-label={`${aria} moins ${pas}`}
+          onClick={() => onChange(Math.max(0, Math.round((valeur - pas) * 100) / 100))}
+          className="w-9 h-11 rounded-lg bg-ink-800 text-base font-bold active:bg-ink-700"
+        >
+          −
+        </button>
+        <label>
+          <span className="sr-only">{aria}</span>
+          <input
+            type="number"
+            inputMode="decimal"
+            step={pas}
+            value={valeur === 0 ? '' : valeur}
+            placeholder="0"
+            onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
+            className="w-[62px] h-11 rounded-lg bg-ink-900 border border-white/10 text-center font-bold tabular-nums focus:outline-none focus:border-lime-500/60"
+          />
+        </label>
+        <button
+          type="button"
+          aria-label={`${aria} plus ${pas}`}
+          onClick={() => onChange(Math.round((valeur + pas) * 100) / 100)}
+          className="w-9 h-11 rounded-lg bg-ink-800 text-base font-bold active:bg-ink-700"
+        >
+          +
+        </button>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Durée (marche inclinée, footing) : un minuteur à lancer et une case à cocher quand c'est fait.
+ * La durée cible vient du programme ; cocher la case enregistre la séance de marche.
+ */
+function BlocDuree({
+  nom,
+  exerciceId,
+  serie,
+  cible,
+  onCoche,
+}: {
+  nom: string
+  exerciceId: string
+  serie: SerieLog
+  cible: number
+  onCoche: (faite: boolean, secondes: number) => void
+}) {
+  const chrono = useChrono()
+  const enCours = chrono.actif && chrono.exerciceId === exerciceId
+  return (
+    <div className="mt-3 space-y-2">
       <button
         type="button"
-        aria-label={`${aria} moins ${pas}`}
-        onClick={() => onChange(Math.max(0, Math.round((valeur - pas) * 100) / 100))}
-        className="w-9 h-11 rounded-lg bg-ink-800 text-base font-bold active:bg-ink-700"
+        onClick={() => (enCours ? arreterChrono() : lancerChrono(cible, exerciceId, nom))}
+        className="w-full min-h-[48px] rounded-xl bg-ink-700 font-bold text-[14px] active:bg-ink-600"
       >
-        −
+        {enCours ? 'Arrêter le minuteur' : `Lancer le minuteur de ${formaterDuree(cible)}`}
       </button>
-      <label className="relative">
-        <span className="sr-only">{aria}</span>
+      <label
+        className={`flex items-center gap-3 rounded-xl border px-3 min-h-[52px] ${
+          serie.validee ? 'bg-lime-500/10 border-lime-500/30' : 'bg-ink-900/60 border-white/5'
+        }`}
+      >
         <input
-          type="number"
-          inputMode="decimal"
-          step={pas}
-          value={valeur === 0 ? '' : valeur}
-          placeholder="0"
-          onChange={(e) => onChange(Math.max(0, Number(e.target.value) || 0))}
-          className="w-[62px] h-11 rounded-lg bg-ink-900 border border-white/10 text-center font-bold tabular-nums focus:outline-none focus:border-lime-500/60"
+          type="checkbox"
+          checked={serie.validee}
+          onChange={(e) => {
+            if (e.target.checked && enCours) arreterChrono()
+            onCoche(e.target.checked, cible)
+          }}
+          className="w-6 h-6 accent-lime-500"
         />
-        <span className="absolute right-1.5 bottom-0.5 text-[9px] text-white/30 font-semibold pointer-events-none">
-          {suffixe}
+        <span className="text-[14px] font-semibold">
+          {serie.validee ? `${nom} terminée` : `Cocher quand tu as terminé (${formaterDuree(cible)})`}
         </span>
       </label>
-      <button
-        type="button"
-        aria-label={`${aria} plus ${pas}`}
-        onClick={() => onChange(Math.round((valeur + pas) * 100) / 100)}
-        className="w-9 h-11 rounded-lg bg-ink-800 text-base font-bold active:bg-ink-700"
-      >
-        +
-      </button>
     </div>
   )
 }
@@ -246,7 +314,7 @@ export default function Seance({
     <div className="pb-6">
       <EnteteOnglet
         titre={jour.titre}
-        sous={`${nomAffiche}${jour.duree ? ` · ${jour.duree}` : ''} · ${validees}/${total} séries validées`}
+        sous={`${nomAffiche} · ${libelleCycle()}${jour.duree ? ` · ${jour.duree}` : ''} · ${validees}/${total} séries validées`}
       />
 
       <div className="px-4 space-y-4">
@@ -262,8 +330,8 @@ export default function Seance({
 
         <Carte className="p-3.5 border-lime-500/20">
           <p className="text-[12.5px] leading-relaxed text-white/70">
-            <span className="font-bold text-lime-400">Rappel.</span> Si la dernière rep ne ressemble
-            plus à la première, c’est trop lourd : baisse la charge.
+            <span className="font-bold text-lime-400">Rappel.</span> Si la dernière répétition ne
+            ressemble plus à la première, c’est trop lourd : baisse la charge.
           </p>
         </Carte>
 
@@ -274,8 +342,6 @@ export default function Seance({
             {seance.exercices.map((exLog) => {
               const ex = exercice(exLog.exerciceId)
               const presc = prescriptions.find((p) => p.exerciceId === exLog.exerciceId)
-              const histo = dernieresSeries(exLog.exerciceId, seances)
-              const suivantEnchaine = exerciceEnchaineApres(jourId, exLog.exerciceId)
               return (
                 <li key={exLog.exerciceId}>
                   <Carte className="p-3.5">
@@ -287,17 +353,16 @@ export default function Seance({
                       >
                         <h3 className="font-bold leading-tight">{ex.nom}</h3>
                         <p className="text-[12.5px] text-lime-400 font-semibold">
-                          {presc ? `${presc.series} × ${presc.reps}` : ''}
+                          {presc ? libellePrescription(presc) : ''}
                           {presc?.note ? (
                             <span className="text-white/35 font-normal"> · {presc.note}</span>
                           ) : null}
-                          <span className="text-white/35 font-normal">
-                            {' '}
-                            · ⏱{' '}
-                            {reposDe(jourId, ex.id, repos) === 0
-                              ? libelleRepos(0, estEnchaine(jourId, ex.id)).toLowerCase()
-                              : `repos ${libelleRepos(reposDe(jourId, ex.id, repos), false)}`}
-                          </span>
+                          {ex.saisie !== 'temps' && (
+                            <span className="text-white/35 font-normal">
+                              {' '}
+                              · ⏱ repos {libelleRepos(reposDe(jourId, ex.id, repos), false)}
+                            </span>
+                          )}
                         </p>
                       </button>
                       <div className="flex flex-col items-end gap-1 shrink-0">
@@ -308,21 +373,20 @@ export default function Seance({
                       </div>
                     </div>
 
-                    {histo && (
-                      <p className="text-[11.5px] text-white/35 mt-1.5">
-                        Dernière fois :{' '}
-                        {histo
-                          .map((s) =>
-                            ex.saisie === 'charge'
-                              ? `${s.poids || 0}×${s.reps || 0}`
-                              : ex.saisie === 'temps'
-                                ? `${s.secondes || 0}s`
-                                : `${s.reps || 0}`,
-                          )
-                          .join(' · ')}
-                      </p>
-                    )}
+                    <InfoCharge exerciceId={ex.id} prescription={presc} seances={seances} />
 
+                    {ex.saisie === 'temps' ? (
+                      <BlocDuree
+                        nom={ex.nom}
+                        exerciceId={ex.id}
+                        serie={exLog.series[0]}
+                        cible={presc ? ciblesDepuisReps(presc.reps).secondes : exLog.series[0].secondes}
+                        onCoche={(faite, secondes) =>
+                          majSerie(ex.id, 0, { validee: faite, secondes: faite ? secondes : 0 })
+                        }
+                      />
+                    ) : (
+                    <>
                     <ul className="mt-3 space-y-2">
                       {exLog.series.map((serie, i) => (
                         <li
@@ -343,45 +407,42 @@ export default function Seance({
                                 <ChampNombre
                                   valeur={serie.poids}
                                   onChange={(v) => majSerie(ex.id, i, { poids: v })}
-                                  suffixe={ex.libelleCharge ?? 'kg'}
+                                  libelle="Charge (kg)"
                                   pas={2.5}
-                                  aria={`Poids série ${i + 1}`}
+                                  aria={`Charge de la série ${i + 1}`}
                                 />
                                 <ChampNombre
                                   valeur={serie.reps}
                                   onChange={(v) => majSerie(ex.id, i, { reps: v })}
-                                  suffixe="rep"
+                                  libelle="Répétitions"
                                   pas={1}
-                                  aria={`Répétitions série ${i + 1}`}
+                                  aria={`Répétitions de la série ${i + 1}`}
                                 />
                               </>
                             )}
                             {ex.saisie === 'reps' && (
                               <>
                                 <ChampNombre
-                                  valeur={serie.reps}
-                                  onChange={(v) => majSerie(ex.id, i, { reps: v })}
-                                  suffixe="rep"
-                                  pas={1}
-                                  aria={`Répétitions série ${i + 1}`}
-                                />
-                                <ChampNombre
                                   valeur={serie.poids}
                                   onChange={(v) => majSerie(ex.id, i, { poids: v })}
-                                  suffixe={ex.libelleCharge ?? 'kg+'}
+                                  libelle={
+                                    ex.libelleCharge === 'aide'
+                                      ? 'Assistance (kg)'
+                                      : ex.libelleCharge === 'lest'
+                                        ? 'Lest (kg)'
+                                        : 'Charge (kg)'
+                                  }
                                   pas={2.5}
-                                  aria={`Charge série ${i + 1}`}
+                                  aria={`${ex.libelleCharge === 'aide' ? 'Poids d’assistance' : 'Charge'} de la série ${i + 1}`}
+                                />
+                                <ChampNombre
+                                  valeur={serie.reps}
+                                  onChange={(v) => majSerie(ex.id, i, { reps: v })}
+                                  libelle="Répétitions"
+                                  pas={1}
+                                  aria={`Répétitions de la série ${i + 1}`}
                                 />
                               </>
-                            )}
-                            {ex.saisie === 'temps' && (
-                              <ChampNombre
-                                valeur={serie.secondes}
-                                onChange={(v) => majSerie(ex.id, i, { secondes: v })}
-                                suffixe="s"
-                                pas={serie.secondes >= 120 ? 30 : 5}
-                                aria={`Durée série ${i + 1}`}
-                              />
                             )}
                           </div>
 
@@ -407,11 +468,16 @@ export default function Seance({
                       ))}
                     </ul>
 
-                    {suivantEnchaine && (
-                      <p className="text-[11.5px] text-lime-400/90 font-semibold mt-2">
-                        ↓ enchaîne tout de suite avec {exercice(suivantEnchaine).nom}, puis repose-toi
-                      </p>
-                    )}
+                    <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-white/5">
+                      <span className="text-[12px] text-white/45">
+                        Minuteur de repos après chaque série validée
+                      </span>
+                      <Compteur
+                        valeur={reposDe(jourId, ex.id, repos)}
+                        min={0}
+                        onChange={(v) => definirRepos(jourId, ex.id, v)}
+                      />
+                    </div>
 
                     <div className="flex items-center gap-2 mt-2.5">
                       <button
@@ -431,6 +497,8 @@ export default function Seance({
                         </button>
                       )}
                     </div>
+                    </>
+                    )}
                   </Carte>
                 </li>
               )
@@ -476,7 +544,7 @@ function ChoixJour({
                 : 'bg-ink-850 text-white/55 border-white/5 active:bg-ink-800'
             }`}
           >
-            {j.jour.slice(0, 3)}
+            {j.jour}
             <span className="block text-[10px] font-semibold opacity-70">{j.court}</span>
           </button>
         ))}
@@ -533,8 +601,10 @@ function ResumeSeance({
                       <p className="font-bold text-[14px] truncate">{exercice(pr.exerciceId).nom}</p>
                       <p className="text-[12px] text-white/40">
                         {pr.type === 'poids'
-                          ? 'Charge max'
-                          : pr.type === 'volume'
+                          ? 'Charge maximale'
+                          : pr.type === 'aide'
+                            ? 'Assistance la plus basse'
+                            : pr.type === 'volume'
                             ? 'Volume'
                             : pr.type === 'reps'
                               ? 'Répétitions'
@@ -545,7 +615,11 @@ function ResumeSeance({
                       <p className="font-extrabold text-lime-400">
                         {nombre(Math.round(pr.apres * 10) / 10, pr.apres % 1 ? 1 : 0)}
                         <span className="text-[11px] ml-0.5">
-                          {pr.type === 'poids' ? 'kg' : pr.type === 'volume' ? 'kg' : pr.type === 'temps' ? 's' : 'reps'}
+                          {pr.type === 'poids' || pr.type === 'volume' || pr.type === 'aide'
+                            ? 'kg'
+                            : pr.type === 'temps'
+                              ? 'secondes'
+                              : 'répétitions'}
                         </span>
                       </p>
                       {pr.avant > 0 && (

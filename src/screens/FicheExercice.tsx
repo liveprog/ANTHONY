@@ -17,7 +17,7 @@ import {
   useRepos,
   useSeances,
 } from '../lib/donnees'
-import { estEnchaine, joursAvecExercice, libelleRepos } from '../data/programme'
+import { estEnchaine, joursAvecExercice, libellePrescription, libelleRepos } from '../data/programme'
 import { EtiquetteEchec } from './JourDetail'
 import { formaterDateCourte, nombre } from '../lib/format'
 
@@ -69,7 +69,7 @@ export default function FicheExercice({
         titre={ex.nom}
         sous={
           prescriptionDuJour
-            ? `${prescriptionDuJour.series} × ${prescriptionDuJour.reps} · ${LIBELLE_CATEGORIE[ex.categorie]}`
+            ? `${libellePrescription(prescriptionDuJour)} · ${LIBELLE_CATEGORIE[ex.categorie]}`
             : LIBELLE_CATEGORIE[ex.categorie]
         }
         onRetour={nav.fermer}
@@ -239,7 +239,7 @@ export default function FicheExercice({
                       <div className="min-w-0">
                         <p className="font-bold text-[14px]">{jour.jour}</p>
                         <p className="text-[12px] text-white/40">
-                          {prescription.series} × {prescription.reps} ·{' '}
+                          {libellePrescription(prescription)} ·{' '}
                           {secondes === 0 ? (
                             <span className="text-lime-400 font-semibold">
                               {libelleRepos(0, estEnchaine(jour.id, ex.id)).toLowerCase()}
@@ -298,12 +298,17 @@ export default function FicheExercice({
                     )}
                     {ex.saisie === 'reps' && (
                       <p className="font-bold text-[14px]">
-                        {h.repsMax} reps{' '}
+                        {h.repsMax} répétitions{' '}
                         <span className="text-white/35 font-semibold">au mieux</span>
+                        {ex.libelleCharge === 'aide' && h.poidsMin > 0 && (
+                          <span className="block text-[11.5px] text-white/35 font-semibold">
+                            assistance la plus basse : {nombre(h.poidsMin, h.poidsMin % 1 ? 1 : 0)} kg
+                          </span>
+                        )}
                       </p>
                     )}
                     {ex.saisie === 'temps' && (
-                      <p className="font-bold text-[14px]">{h.secondesMax} s</p>
+                      <p className="font-bold text-[14px]">{h.secondesMax} secondes</p>
                     )}
                   </div>
                 </div>

@@ -48,6 +48,7 @@ export default function Progres({ nav }: { nav: Navigation }) {
       .map((h) => ({
         date: formaterDateCourte(h.date),
         poids: Math.round(h.poidsMax * 10) / 10,
+        aide: Math.round(h.poidsMin * 10) / 10,
         volume: Math.round(h.volume),
         reps: h.repsMax,
         secondes: h.secondesMax,
@@ -76,7 +77,7 @@ export default function Progres({ nav }: { nav: Navigation }) {
     if (res.ok) {
       setMessage({
         ton: 'ok',
-        texte: `Import réussi : ${res.seances} séance(s) et ${res.repas} repas fusionnés avec tes données.`,
+        texte: `Import réussi : ${res.seances} séance${res.seances > 1 ? 's' : ''} et ${res.repas} repas fusionnés avec tes données.`,
       })
     } else {
       setMessage({ ton: 'ko', texte: res.erreur })
@@ -85,6 +86,8 @@ export default function Progres({ nav }: { nav: Navigation }) {
   }
 
   const typeSaisie = exoActif ? exercice(exoActif.id).saisie : 'charge'
+  // Tractions et dips assistés : la charge notée est l'assistance, et plus elle est basse, mieux c'est.
+  const assiste = exoActif?.libelleCharge === 'aide'
 
   return (
     <div className="pb-6">
@@ -138,11 +141,13 @@ export default function Progres({ nav }: { nav: Navigation }) {
 
               <Carte className="p-3 pt-4">
                 <p className="text-[12px] font-bold text-white/50 px-1 mb-1">
-                  {typeSaisie === 'charge'
-                    ? 'Charge max (kg)'
-                    : typeSaisie === 'temps'
-                      ? 'Durée max (s)'
-                      : 'Répétitions max'}
+                  {assiste
+                    ? 'Poids d’assistance (kg) : plus il est bas, plus tu progresses'
+                    : typeSaisie === 'charge'
+                      ? 'Charge maximale (kg)'
+                      : typeSaisie === 'temps'
+                        ? 'Durée maximale (secondes)'
+                        : 'Répétitions maximales'}
                 </p>
                 <div className="h-[170px]">
                   <ResponsiveContainer width="100%" height="100%">
@@ -154,7 +159,14 @@ export default function Progres({ nav }: { nav: Navigation }) {
                         stroke="#232a32"
                         interval="preserveStartEnd"
                       />
-                      <YAxis tick={{ fill: '#6b7682', fontSize: 10 }} stroke="#232a32" width={38} />
+                      <YAxis
+                        tick={{ fill: '#6b7682', fontSize: 10 }}
+                        stroke="#232a32"
+                        width={38}
+                        // Assistance : l'axe est inversé, la courbe monte quand l'assistance baisse.
+                        reversed={assiste}
+                        domain={assiste ? [0, 'auto'] : undefined}
+                      />
                       <Tooltip
                         contentStyle={{
                           background: '#13171c',
@@ -166,8 +178,24 @@ export default function Progres({ nav }: { nav: Navigation }) {
                       />
                       <Line
                         type="monotone"
-                        dataKey={typeSaisie === 'charge' ? 'poids' : typeSaisie === 'temps' ? 'secondes' : 'reps'}
-                        name={typeSaisie === 'charge' ? 'kg' : typeSaisie === 'temps' ? 's' : 'reps'}
+                        dataKey={
+                          assiste
+                            ? 'aide'
+                            : typeSaisie === 'charge'
+                              ? 'poids'
+                              : typeSaisie === 'temps'
+                                ? 'secondes'
+                                : 'reps'
+                        }
+                        name={
+                          assiste
+                            ? 'kilogrammes d’assistance'
+                            : typeSaisie === 'charge'
+                              ? 'kilogrammes'
+                              : typeSaisie === 'temps'
+                                ? 'secondes'
+                                : 'répétitions'
+                        }
                         stroke={COULEUR}
                         strokeWidth={2.5}
                         dot={{ r: 3, fill: COULEUR }}
@@ -181,7 +209,7 @@ export default function Progres({ nav }: { nav: Navigation }) {
               {typeSaisie === 'charge' && (
                 <Carte className="p-3 pt-4 mt-2">
                   <p className="text-[12px] font-bold text-white/50 px-1 mb-1">
-                    Volume par séance (kg × reps)
+                    Volume par séance (charge × répétitions, en kilogrammes)
                   </p>
                   <div className="h-[150px]">
                     <ResponsiveContainer width="100%" height="100%">
@@ -212,7 +240,7 @@ export default function Progres({ nav }: { nav: Navigation }) {
                         <Area
                           type="monotone"
                           dataKey="volume"
-                          name="kg"
+                          name="kilogrammes"
                           stroke={COULEUR}
                           strokeWidth={2}
                           fill="url(#grad-volume)"
@@ -257,15 +285,22 @@ export default function Progres({ nav }: { nav: Navigation }) {
                               </>
                             )}
                             {ex.saisie === 'reps' && (
-                              <p className="font-extrabold text-lime-400">
-                                {pr.repsMax}
-                                <span className="text-[11px] ml-0.5">reps</span>
-                              </p>
+                              <>
+                                <p className="font-extrabold text-lime-400">
+                                  {pr.repsMax}
+                                  <span className="text-[11px] ml-0.5">répétitions</span>
+                                </p>
+                                {pr.aideMin > 0 && (
+                                  <p className="text-[11px] text-white/35">
+                                    assistance la plus basse : {nombre(pr.aideMin, pr.aideMin % 1 ? 1 : 0)} kg
+                                  </p>
+                                )}
+                              </>
                             )}
                             {ex.saisie === 'temps' && (
                               <p className="font-extrabold text-lime-400">
                                 {pr.secondesMax}
-                                <span className="text-[11px] ml-0.5">s</span>
+                                <span className="text-[11px] ml-0.5">secondes</span>
                               </p>
                             )}
                           </div>

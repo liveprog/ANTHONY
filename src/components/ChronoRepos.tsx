@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ajouterTemps, arreterChrono, basculerPause, restantChrono, useChrono } from '../lib/chrono'
+import { exercice } from '../data/exercices'
 import { formaterChrono } from './Ui'
 
 export default function ChronoRepos() {
@@ -20,6 +21,8 @@ export default function ChronoRepos() {
   const rayon = 22
   const perimetre = 2 * Math.PI * rayon
   const enPause = etat.finAt === null
+  // Marche inclinée ou footing : le minuteur compte la durée de l'effort, pas un repos.
+  const duree = etat.exerciceId !== null && exercice(etat.exerciceId).saisie === 'temps'
 
   return (
     <div className="px-3 pb-2 anim-apparait">
@@ -52,7 +55,17 @@ export default function ChronoRepos() {
 
         <div className="min-w-0 flex-1">
           <div className="text-[11px] uppercase tracking-wider font-bold text-lime-400">
-            {termine ? 'Repos terminé — à toi' : enPause ? 'Repos en pause' : 'Repos en cours'}
+            {duree
+              ? termine
+                ? 'Minuteur terminé : coche la case'
+                : enPause
+                  ? 'Minuteur en pause'
+                  : 'Minuteur en cours'
+              : termine
+                ? 'Repos terminé : à toi'
+                : enPause
+                  ? 'Repos en pause'
+                  : 'Repos en cours'}
           </div>
           <div className="text-sm font-semibold truncate text-white/80">{etat.libelle}</div>
         </div>
@@ -63,10 +76,11 @@ export default function ChronoRepos() {
               <button
                 type="button"
                 onClick={() => ajouterTemps(15)}
-                className="h-10 px-2.5 rounded-xl bg-ink-700 text-xs font-bold active:bg-ink-600"
+                className="h-10 px-2 rounded-xl bg-ink-700 text-[11px] leading-tight font-bold active:bg-ink-600"
                 aria-label="Ajouter 15 secondes"
               >
                 +15
+                <span className="block text-[9px] font-semibold text-white/50">secondes</span>
               </button>
               <button
                 type="button"

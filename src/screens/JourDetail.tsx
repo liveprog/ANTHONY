@@ -1,5 +1,6 @@
 import type { Navigation } from '../App'
-import { JOURS_PAR_ID, estEnchaine, libelleRepos, type Prescription } from '../data/programme'
+import { JOURS_PAR_ID, estEnchaine, libellePrescription, libelleRepos, type Prescription } from '../data/programme'
+import InfoCharge from '../components/InfoCharge'
 import { LIBELLE_CATEGORIE, exercice } from '../data/exercices'
 import { EntetePage } from '../components/Entete'
 import { Bouton, Carte, Compteur, Etiquette, Titre } from '../components/Ui'
@@ -9,6 +10,7 @@ import {
   reinitialiserRepos,
   reposDe,
   useRepos,
+  useSeances,
 } from '../lib/donnees'
 
 export function EtiquetteEchec({ echec }: { echec: Prescription['echec'] }) {
@@ -23,6 +25,7 @@ export function EtiquetteEchec({ echec }: { echec: Prescription['echec'] }) {
 export default function JourDetail({ jourId, nav }: { jourId: string; nav: Navigation }) {
   const jour = JOURS_PAR_ID[jourId]
   const repos = useRepos()
+  const seances = useSeances()
 
   if (!jour) return null
 
@@ -44,7 +47,7 @@ export default function JourDetail({ jourId, nav }: { jourId: string; nav: Navig
         {jour.type === 'repos' ? (
           <Carte className="p-6 text-center">
             <div className="text-4xl">😴</div>
-            <p className="font-extrabold mt-2">Repos complet</p>
+            <p className="font-extrabold mt-2">Repos</p>
             <p className="text-[13px] text-white/40 mt-1">
               Dors, mange, récupère. C’est aussi de l’entraînement.
             </p>
@@ -90,13 +93,15 @@ export default function JourDetail({ jourId, nav }: { jourId: string; nav: Navig
                             <div className="min-w-0 flex-1">
                               <h3 className="font-bold leading-tight">{ex.nom}</h3>
                               <p className="text-[13px] text-lime-400 font-semibold mt-0.5">
-                                {p.series} × {p.reps}
+                                {libellePrescription(p)}
                                 {p.note && <span className="text-white/35 font-normal"> · {p.note}</span>}
                               </p>
                               <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                                <Etiquette ton={secondes === 0 ? 'lime' : 'neutre'}>
-                                  ⏱ {libelleRepos(secondes, enchaineIci)}
-                                </Etiquette>
+                                {ex.saisie !== 'temps' && (
+                                  <Etiquette ton={secondes === 0 ? 'lime' : 'neutre'}>
+                                    ⏱ repos {libelleRepos(secondes, enchaineIci)}
+                                  </Etiquette>
+                                )}
                                 <Etiquette ton="sombre">{LIBELLE_CATEGORIE[ex.categorie]}</Etiquette>
                                 <EtiquetteEchec echec={p.echec} />
                               </div>
@@ -107,6 +112,9 @@ export default function JourDetail({ jourId, nav }: { jourId: string; nav: Navig
                           </div>
                         </button>
 
+                        <InfoCharge exerciceId={ex.id} prescription={p} seances={seances} />
+
+                        {ex.saisie !== 'temps' && (
                         <div className="flex items-center justify-between gap-2 mt-3 pt-3 border-t border-white/5">
                           <div className="text-[12px] text-white/45 min-w-0">
                             {perso ? 'Repos personnalisé' : 'Repos du programme'}
@@ -126,6 +134,7 @@ export default function JourDetail({ jourId, nav }: { jourId: string; nav: Navig
                             onChange={(v) => definirRepos(jour.id, ex.id, v)}
                           />
                         </div>
+                        )}
 
                         {enchaine && (
                           <p className="text-[11.5px] text-lime-400/80 mt-2 font-semibold">

@@ -419,6 +419,58 @@ export const ANIMATIONS: Record<string, Animation> = {
 
   'squat-ou-presse': {
     vue: 'cote',
+    materiel: ['sol', 'machine'],
+    phases: [
+      {
+        nom: 'Jambes presque tendues',
+        duree: 900,
+        pose: {
+          hanche: [78, 128],
+          torse: -52,
+          brasHaut: 60,
+          brasBas: 120,
+          cuisse: 122,
+          tibia: 118,
+          pied: 90,
+          cuisseLoin: 122,
+          tibiaLoin: 118,
+        },
+      },
+      {
+        nom: 'Descente contrôlée',
+        duree: 1300,
+        pose: {
+          hanche: [78, 128],
+          torse: -52,
+          brasHaut: 60,
+          brasBas: 120,
+          cuisse: 152,
+          tibia: 62,
+          pied: 90,
+          cuisseLoin: 152,
+          tibiaLoin: 62,
+        },
+      },
+      {
+        nom: 'Poussée dans tout le pied',
+        duree: 900,
+        pose: {
+          hanche: [78, 128],
+          torse: -52,
+          brasHaut: 60,
+          brasBas: 120,
+          cuisse: 122,
+          tibia: 118,
+          pied: 90,
+          cuisseLoin: 122,
+          tibiaLoin: 118,
+        },
+      },
+    ],
+  },
+
+  squat: {
+    vue: 'cote',
     materiel: ['sol', 'barre'],
     phases: [
       {
@@ -1197,6 +1249,16 @@ export const ANIMATIONS: Record<string, Animation> = {
       },
     ],
   },
+  'pec-deck': {
+    vue: 'face',
+    materiel: [],
+    phases: [
+      { nom: 'Bras ouverts, pecs étirés', duree: 900, pose: debout({ brasHaut: 92, brasBas: 176 }) },
+      { nom: 'Bras rapprochés, pecs serrés', duree: 900, pose: debout({ brasHaut: 30, brasBas: 170 }) },
+      { nom: 'Retour lent', duree: 1200, pose: debout({ brasHaut: 92, brasBas: 176 }) },
+    ],
+  },
+
   'extensions-triceps': {
     vue: 'face',
     materiel: ['corde'],

@@ -24,49 +24,58 @@ ce contexte (dev local, hébergement statique), elle retombe sur le `localStorag
 
 ## Les quatre onglets
 
-**Programme** — la salle n'est possible que du **jeudi au dimanche** ; lundi, mardi et mercredi sont
-des jours de **repos complet**. **Jeudi et vendredi sont plus courts** (≈ 55 et ≈ 40 min, un seul
-poste à la fois) ; **samedi et dimanche sont des séances complètes**, car le week-end il y a le
-temps. On ne court jamais *avant* la salle, mais on peut courir *après* : le samedi et le dimanche,
-un footing facile clôt la journée, le soir, après la séance et sa marche inclinée. **Jeudi** :
-**Haut du corps** (lourd : développé militaire, tirage vertical, développé incliné aux haltères, écartés à la poulie, tirage
-horizontal, élévations latérales, tirage à la corde, curl aux haltères, extensions triceps).
-**Vendredi** : **Bas du corps** (uniquement les jambes : squat ou presse, mollets, soulevé de terre
-roumain, fentes, curl des ischios). **Samedi** : **Tractions · Dips · Abdos** (≈ 60 min : tractions
-et dips assistés, descentes lentes, élévations latérales, curl à la barre, relevés de jambes,
-crunch), puis footing de 20 min le soir. **Dimanche** : **Full body complet** (≈ 50 min, repos
-normaux : squat ou presse, développé incliné, tirage horizontal, curl des ischios, mollets, tirage à
-la corde, planche), puis footing de 25 min le soir ; il renforce ce que la semaine travaille peu
-(ischios, mollets, deltoïdes postérieurs).
+**Programme** — un cycle de **huit semaines** à partir du **mardi 22 décembre 2026** : les exercices
+ne changent pas, seules les charges progressent. L'accueil affiche « Semaine X sur 8 » (chaque
+semaine dure sept jours, de mardi à lundi). La semaine :
 
-L'ordre alterne haut et bas du corps : les jambes ne tombent jamais deux jours de suite, les deux
-séances lourdes de haut du corps (jeudi, samedi) sont séparées de 48 h, et le seul enchaînement de
-haut du corps est samedi → dimanche. **Pas d'enchaînements ni de supersets** : la salle est partagée, donc un seul poste à la fois. Jeudi
-et vendredi gardent leurs séries (24 et 15) avec des repos serrés et des
-charges lourdes (6-8 répétitions sur les gros mouvements) et la dernière série à l'échec sur les
-tirages et l'isolation. Chaque séance se termine par la marche inclinée (pente 6 %, 4,5 km/h). Les
-abdos sont travaillés deux fois (samedi et dimanche, avec des exercices différents). La liste « La
-semaine » affiche les muscles travaillés chaque jour.
+| Jour | Séance |
+|---|---|
+| Lundi | repos (footing facile possible) |
+| Mardi | full body (≈ 50 minutes) + marche inclinée |
+| Mercredi | footing facile de 25 minutes, ou street |
+| Jeudi | jambes et abdos (≈ 45 minutes) + marche inclinée |
+| Vendredi | repos |
+| Samedi | pecs, épaules, triceps (≈ 55 minutes) + marche inclinée |
+| Dimanche | dos, biceps, abdos (≈ 45 minutes) + marche inclinée |
+
+Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois. Chaque exercice
+affiche ses séries, ses répétitions et son temps de repos (modifiable par pas de 15 secondes), la
+charge de la **dernière séance** et une **proposition** pour la prochaine (voir plus bas). Rien n'est
+abrégé à l'écran : « minutes », « secondes », « répétitions ».
+
+La **marche inclinée** (30 minutes, pente 6 %, vitesse 4,5 km/h) suit chaque séance de salle :
+dans l'onglet Séance, un bouton lance le minuteur et une case à cocher l'enregistre. Le footing du
+mercredi fonctionne de la même façon.
+
+**Progression automatique** (`src/lib/progression.ts`) : si le haut de la fourchette de répétitions
+est atteint sur toutes les séries (au moins trois séries validées, ou toutes celles du programme
+s'il y en a moins), l'app propose **+ 2,5 kg** à la séance suivante de cet exercice (la charge est
+préremplie, on repart du bas de la fourchette) ; sinon, la même charge. Pour les **tractions et les
+dips assistés**, la charge notée est le **poids d'assistance** : plus il est bas, plus on progresse.
+La proposition est alors de **5 kg d'assistance en moins**, les records sont les assistances les
+plus basses, et la courbe de l'écran Progrès est inversée. Départ des tractions assistées : 35 kg.
 
 Dans `src/data/programme.ts`, `id` est l'identité stable d'une séance et `jour` le jour où elle a
-lieu : le haut du corps (identifiant `lundi`) se fait le jeudi, le bas du corps (`mardi`) le vendredi
-et tractions · dips · abdos (`tractions-vendredi`) le samedi. Les séances ont été déplacées sans
-renommer leurs identifiants, pour que leurs temps de repos personnalisés, la séance en cours et les
-exceptions les suivent. Les réglages d'un exercice qui n'est plus dans une séance ne s'affichent
-plus.
+lieu. Les identifiants de l'ancien programme ne sont pas réutilisés : les temps de repos réglés
+pour l'ancien programme ne s'appliquent donc pas, et ne s'affichent plus. **L'historique est rangé
+par exercice** (identifiant d'exercice), pas par séance : il n'est pas touché par un changement de
+programme. L'ancien « squat ou presse à cuisses » (`squat-ou-presse`) est devenu la « Presse à
+cuisses », car c'est la presse que l'historique contient ; le squat est un exercice distinct. Les
+exercices qui ne sont plus au programme restent dans le catalogue, avec leur historique.
 
 Un jour peut être remplacé à une date précise : `EXCEPTIONS` associe une date à une séance du
 programme (la liste est vide pour l'instant), `jourDuJour()` la respecte, et l'accueil affiche la
 raison ainsi que le vrai jour de la semaine ; une exception passée ne s'affiche plus.
 
-Le temps de repos est porté par le programme, **séance par séance** : il s'affiche en pastille à
-côté de chaque exercice, le même exercice pouvant être enchaîné un jour (0 s) et posé un autre
-(60 s). Chaque valeur se modifie par pas de 15 s, dans le détail d'un jour ou sur la fiche de
-l'exercice, et la modification est enregistrée pour ce jour-là seulement (clé `jour:exercice`).
+Le temps de repos est porté par le programme, **séance par séance** : il s'affiche à côté de chaque
+exercice. Chaque valeur se modifie par pas de 15 secondes, dans le détail d'un jour, sur la fiche
+de l'exercice ou pendant la séance, et la modification est enregistrée pour ce jour-là seulement
+(clé `jour:exercice`).
 
-**Séance** — le suivi en direct. Poids et répétitions sont préremplis avec la dernière séance,
-« valider la série » lance le chronomètre de repos (bip + vibration en fin), tout est sauvegardé
-en continu, et « terminer la séance » affiche le volume total et les records battus.
+**Séance** — le suivi en direct. Charge et répétitions de chaque série sont préremplies (dernière
+séance, ou charge proposée), « valider la série » lance le minuteur de repos réglé sur le temps du
+programme (bip + vibration en fin), tout est sauvegardé en continu, et « terminer la séance »
+affiche le volume total et les records battus.
 
 **Calories** — le repas est photographié, analysé localement (voir plus bas), puis corrigé à la
 main : grammages, remplacement d’un aliment, ajout depuis la base. Anneau de calories, barres de

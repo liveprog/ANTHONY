@@ -27,7 +27,10 @@ export type Exercice = {
   secondaires: MuscleId[]
   conseils: string[]
   erreur: string
-  /** Étiquette du champ de charge dans la séance (défaut : « kg », ou « kg+ » en saisie reps). */
+  /**
+   * Étiquette du champ de charge dans la séance. « aide » : la charge notée est le poids d'assistance
+   * (plus il est bas, plus on progresse). « lest » : poids ajouté. Sans valeur : charge en kilogrammes.
+   */
   libelleCharge?: string
 }
 
@@ -43,7 +46,7 @@ export const EXERCICES: Exercice[] = [
       'Omoplates serrées et basses, poitrine haute : la barre descend sur un buste stable, pas sur des épaules qui roulent vers l’avant.',
       'Barre au niveau du bas des pectoraux, coudes à environ 45-60° du buste, jamais complètement écartés.',
       'Pieds bien ancrés au sol et fessiers en contact avec le banc : la poussée part des jambes et traverse le tronc.',
-      'Descente contrôlée en 2 s, léger contact avec la poitrine, puis poussée franche sans rebond.',
+      'Descente contrôlée en 2 secondes, léger contact avec la poitrine, puis poussée franche sans rebond.',
     ],
     erreur: 'Faire rebondir la barre sur la poitrine en décollant les fessiers : la charge monte, les pectoraux travaillent moins et les épaules prennent tout.',
   },
@@ -87,7 +90,7 @@ export const EXERCICES: Exercice[] = [
     conseils: [
       'Banc incliné à 30° environ : plus haut, ce sont les épaules qui prennent le travail à la place du haut des pectoraux.',
       'Omoplates serrées et basses, poitrine sortie : les haltères descendent sur un buste stable.',
-      'Descends en 2-3 s jusqu’à sentir l’étirement des pectoraux, coudes à 45-60° du buste, haltères au niveau du haut de la poitrine.',
+      'Descends en 2-3 secondes jusqu’à sentir l’étirement des pectoraux, coudes à 45-60° du buste, haltères au niveau du haut de la poitrine.',
       'Pousse en rapprochant légèrement les haltères au-dessus de toi, sans claquer les haltères ni verrouiller les coudes.',
     ],
     erreur: 'Monter le banc trop haut et écarter les coudes à 90° : le mouvement devient un développé d’épaules et les pectoraux travaillent à peine.',
@@ -103,7 +106,7 @@ export const EXERCICES: Exercice[] = [
       'Un pas en avant, buste légèrement penché, coudes à peine fléchis et fixes : seuls les bras s’ouvrent et se ferment.',
       'Ouvre jusqu’à sentir l’étirement des pectoraux, sans aller plus loin que la ligne des épaules.',
       'Ramène les mains devant la poitrine en serrant les pectoraux une demi-seconde, comme si tu enlaçais un arbre.',
-      'Retour lent (3 s) : la charge doit rester sous contrôle, sans tirer sur les épaules.',
+      'Retour lent (3 secondes) : la charge doit rester sous contrôle, sans tirer sur les épaules.',
     ],
     erreur: 'Fléchir puis tendre les coudes à chaque répétition : l’écarté devient un développé et les pectoraux ne sont plus isolés.',
   },
@@ -117,7 +120,7 @@ export const EXERCICES: Exercice[] = [
     conseils: [
       'Règle le siège pour que les poignées soient au niveau du haut des pectoraux.',
       'Dos collé au dossier, omoplates serrées : le buste ne doit pas décoller à la poussée.',
-      'Poussée franche, puis retour lent (3 s) jusqu’à sentir l’étirement du haut des pecs.',
+      'Poussée franche, puis retour lent (3 secondes) jusqu’à sentir l’étirement du haut des pecs.',
       'Garde une petite flexion de coude en fin de poussée pour ne pas transférer la tension sur l’articulation.',
     ],
     erreur: 'Charger trop lourd et ne faire qu’un quart d’amplitude : le haut des pectoraux ne reçoit pratiquement rien.',
@@ -133,7 +136,7 @@ export const EXERCICES: Exercice[] = [
       'Buste légèrement penché en avant, coudes très légèrement fléchis et figés.',
       'Monte jusqu’à l’horizontale, pas plus haut : au-delà ce sont les trapèzes qui prennent le relais.',
       'Pense à mener le mouvement avec les coudes, pas avec les mains.',
-      'Descente freinée en 2-3 s : c’est là que le deltoïde latéral travaille le plus.',
+      'Descente freinée en 2-3 secondes : c’est là que le deltoïde latéral travaille le plus.',
     ],
     erreur: 'Balancer le buste et hausser les épaules pour lancer les haltères : le deltoïde est court-circuité par les trapèzes.',
   },
@@ -154,7 +157,7 @@ export const EXERCICES: Exercice[] = [
   },
   {
     id: 'crunch-poulie-haute',
-    nom: 'Crunch poulie haute',
+    nom: 'Crunch à la poulie haute',
     categorie: 'isolation',
     saisie: 'charge',
     principaux: ['abdos'],
@@ -168,8 +171,25 @@ export const EXERCICES: Exercice[] = [
     erreur: 'Plier les hanches au lieu d’enrouler le dos : ce sont les fléchisseurs de hanche qui tirent, pas les abdos.',
   },
   {
+    // L'identifiant est celui de l'ancien exercice « squat ou presse » : l'historique enregistré
+    // (charges, répétitions) y reste rattaché, il ne faut donc pas le changer.
     id: 'squat-ou-presse',
-    nom: 'Squat ou presse à cuisses',
+    nom: 'Presse à cuisses',
+    categorie: 'compose',
+    saisie: 'charge',
+    principaux: ['quadriceps', 'fessiers'],
+    secondaires: ['ischios', 'mollets'],
+    conseils: [
+      'Dos et bassin bien collés au dossier du début à la fin : le bas du dos ne doit jamais décoller.',
+      'Pieds à largeur d’épaules, au milieu de la plateforme, genoux dans l’axe des pieds.',
+      'Descends en contrôlant jusqu’à ce que les genoux approchent la poitrine, sans que le bassin se décolle.',
+      'Pousse dans tout le pied et ne verrouille pas les genoux en haut.',
+    ],
+    erreur: 'Descendre trop bas en laissant le bassin décoller du siège : le bas du dos s’arrondit sous la charge.',
+  },
+  {
+    id: 'squat',
+    nom: 'Squat',
     categorie: 'compose',
     saisie: 'charge',
     principaux: ['quadriceps', 'fessiers'],
@@ -178,9 +198,24 @@ export const EXERCICES: Exercice[] = [
       'Prends une grande inspiration, gaine le ventre puis descends : le tronc reste un bloc.',
       'Genoux dans l’axe des pieds, poids réparti sur tout le pied, pas seulement sur les orteils.',
       'Descends au moins jusqu’à la cuisse parallèle au sol si ta mobilité le permet.',
-      'À la presse, ne verrouille pas les genoux en haut et ne laisse pas le bas du dos s’arrondir en bas.',
+      'Remonte en poussant dans tout le pied, sans laisser les genoux rentrer vers l’intérieur.',
     ],
-    erreur: 'Laisser le bassin basculer en arrière (butt wink) en bas de l’amplitude : les lombaires encaissent la charge.',
+    erreur: 'Laisser le bassin basculer en arrière en bas de l’amplitude : les lombaires encaissent la charge.',
+  },
+  {
+    id: 'pec-deck',
+    nom: 'Pec deck',
+    categorie: 'isolation',
+    saisie: 'charge',
+    principaux: ['pectoraux'],
+    secondaires: ['deltoideAnterieur'],
+    conseils: [
+      'Règle le siège pour que les poignées soient à hauteur de la poitrine, dos et omoplates collés au dossier.',
+      'Coudes à peine fléchis et à hauteur des épaules : les mains et les coudes avancent ensemble.',
+      'Rapproche les bras devant toi en serrant les pectoraux une demi-seconde.',
+      'Reviens en 3 secondes jusqu’à sentir l’étirement des pectoraux, sans laisser la charge claquer.',
+    ],
+    erreur: 'Charger trop lourd et tirer avec les épaules en les roulant vers l’avant : les pectoraux ne sont plus isolés.',
   },
   {
     id: 'souleve-de-terre-roumain',
@@ -265,7 +300,7 @@ export const EXERCICES: Exercice[] = [
     principaux: ['quadriceps', 'ischios', 'mollets'],
     secondaires: ['fessiers', 'abdos', 'deltoideLateral'],
     conseils: [
-      '5 min de cardio progressif pour monter la température, puis 5 min de mobilité active.',
+      '5 minutes de cardio progressif pour monter la température, puis 5 minutes de mobilité active.',
       'Montées de genoux, talons-fesses, pas chassés, rotations de hanches et de chevilles.',
       'Termine par 2-3 accélérations à 60-70 % avant les sprints réels.',
       'Si tu as froid aux ischios, c’est que l’échauffement est trop court.',
@@ -281,7 +316,7 @@ export const EXERCICES: Exercice[] = [
     secondaires: ['mollets', 'abdos', 'lombaires', 'deltoideAnterieur'],
     conseils: [
       '8 sprints à 90 % : vite, mais sans crispation et sans chercher le record.',
-      'Récupération quasi complète entre les sprints (2 à 3 min de marche) pour garder la vitesse.',
+      'Récupération quasi complète entre les sprints (2 à 3 minutes de marche) pour garder la vitesse.',
       'Buste droit, bras actifs, appuis sous le bassin, pas devant.',
       'Arrête la série dès que la vitesse chute nettement : la qualité fait le progrès, pas le volume.',
     ],
@@ -328,7 +363,7 @@ export const EXERCICES: Exercice[] = [
       'Corps en planche : fessiers serrés, bassin dans l’alignement des épaules et des talons.',
       'Mains un peu plus large que les épaules, coudes à 45°, pas en T.',
       'Poitrine qui descend près du sol, puis poussée complète.',
-      'Si c’est trop facile, ralentis la descente (3 s) avant de chercher plus de répétitions.',
+      'Si c’est trop facile, ralentis la descente (3 secondes) avant de chercher plus de répétitions.',
     ],
     erreur: 'Laisser le bassin s’affaisser : les lombaires travaillent, les pectoraux beaucoup moins.',
   },
@@ -358,7 +393,7 @@ export const EXERCICES: Exercice[] = [
       'Coudes sous les épaules, avant-bras au sol, corps en ligne droite.',
       'Serre les abdos et les fessiers, bassin légèrement en rétroversion.',
       'Respire normalement : si tu bloques ta respiration, la position n’est pas tenue par les abdos.',
-      'Arrête dès que le bassin tombe : 30 s propres valent mieux que 60 s avachies.',
+      'Arrête dès que le bassin tombe : 30 secondes propres valent mieux que 60 secondes avachies.',
     ],
     erreur: 'Monter les fesses ou creuser le dos pour tenir plus longtemps : le gainage ne travaille plus.',
   },
@@ -379,7 +414,7 @@ export const EXERCICES: Exercice[] = [
   },
   {
     id: 'releves-jambes-suspendu',
-    nom: 'Relevés de jambes suspendu',
+    nom: 'Relevés de jambes',
     categorie: 'isolation',
     saisie: 'reps',
     principaux: ['abdos'],
@@ -400,7 +435,7 @@ export const EXERCICES: Exercice[] = [
     principaux: ['fessiers', 'ischios'],
     secondaires: ['mollets', 'quadriceps', 'lombaires'],
     conseils: [
-      'Pente 6 %, vitesse 4,5 km/h, 30 min — 15 min les soirs d’école : tu dois pouvoir parler, mais pas chanter.',
+      'Pente 6 %, vitesse 4,5 km/h, 30 minutes : tu dois pouvoir parler, mais pas chanter.',
       'Ne t’accroche pas aux poignées : le travail disparaît si tu te délestes.',
       'Buste droit, pas penché en avant sur le tapis.',
       'C’est la fin de séance : de la dépense facile, pas un effort de plus.',
@@ -409,7 +444,7 @@ export const EXERCICES: Exercice[] = [
   },
   {
     id: 'extensions-triceps',
-    nom: 'Extensions triceps',
+    nom: 'Extensions triceps à la poulie',
     categorie: 'isolation',
     saisie: 'charge',
     principaux: ['triceps'],
@@ -524,7 +559,7 @@ export const EXERCICES: Exercice[] = [
       'Prise paume vers toi (supination), mains à largeur d’épaules.',
       'Descends les omoplates avant de plier les bras : le mouvement part du dos.',
       'Monte jusqu’à passer le menton au-dessus de la barre, descends jusqu’à l’extension complète.',
-      'Quand tu réussis 3 séries de 10, baisse l’assistance de 5 kg à la séance suivante.',
+      'Quand tu atteins 10 répétitions sur toutes les séries, baisse l’assistance de 5 kg à la séance suivante.',
     ],
     erreur: 'Mettre tellement d’assistance que tu rebondis en haut : la machine fait le travail et le dos n’apprend rien.',
   },

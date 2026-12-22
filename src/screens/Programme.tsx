@@ -5,13 +5,21 @@ import {
   exceptionPour,
   exceptionsAVenir,
   jourDuJour,
+  libelleCycle,
   nomDuJour,
   reposPersonnalisesActifs,
   toutesLesPrescriptions,
 } from '../data/programme'
 import { EnteteOnglet } from '../components/Entete'
 import { Bouton, Carte, Etiquette, Titre } from '../components/Ui'
+import { exercice } from '../data/exercices'
+import type { Jour } from '../data/programme'
 import { useRepos, useSeances } from '../lib/donnees'
+
+/** Exercices de salle du jour : la marche inclinée et le footing ne comptent pas. */
+function nbExercices(jour: Jour): number {
+  return toutesLesPrescriptions(jour).filter((p) => exercice(p.exerciceId).saisie !== 'temps').length
+}
 
 const ETIQUETTE_TYPE = {
   seance: { texte: 'Séance', ton: 'lime' as const },
@@ -59,6 +67,7 @@ export default function Programme({ nav }: { nav: Navigation }) {
                 {ETIQUETTE_TYPE[aujourdhui.type].texte}
               </Etiquette>
               {aujourdhui.duree && <Etiquette>{aujourdhui.duree}</Etiquette>}
+              <Etiquette ton="sombre">{libelleCycle()}</Etiquette>
               {exception && <Etiquette ton="alerte">Exception</Etiquette>}
             </div>
             <h2 className="text-[22px] font-extrabold mt-2 leading-tight">{aujourdhui.titre}</h2>
@@ -68,9 +77,7 @@ export default function Programme({ nav }: { nav: Navigation }) {
             <p className="text-[13px] text-white/45 mt-1">
               {aujourdhui.type === 'repos'
                 ? 'Rien à faire, et c’est voulu.'
-                : `${toutesLesPrescriptions(aujourdhui).length} exercice${
-                    toutesLesPrescriptions(aujourdhui).length > 1 ? 's' : ''
-                  } · ${aujourdhui.resume}`}
+                : `${nbExercices(aujourdhui)} exercice${nbExercices(aujourdhui) > 1 ? 's' : ''} · ${aujourdhui.resume}`}
             </p>
             <div className="flex gap-2 mt-4">
               {aujourdhui.type !== 'repos' && (
@@ -111,18 +118,18 @@ export default function Programme({ nav }: { nav: Navigation }) {
                 >
                   <div className="flex items-center gap-3">
                     <div
-                      className={`w-11 h-11 shrink-0 rounded-xl grid place-items-center text-[11px] font-extrabold uppercase ${
+                      className={`w-[70px] h-11 shrink-0 rounded-xl grid place-items-center text-[11px] font-extrabold ${
                         jour.type === 'seance'
                           ? 'bg-lime-500/15 text-lime-400'
                           : 'bg-ink-800 text-white/35'
                       }`}
                     >
-                      {jour.jour.slice(0, 3)}
+                      {jour.jour}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">
                         <h3 className="font-bold truncate">{jour.titre}</h3>
-                        {estAujourdhui && <Etiquette ton="lime">Auj.</Etiquette>}
+                        {estAujourdhui && <Etiquette ton="lime">Aujourd’hui</Etiquette>}
                       </div>
                       <p className="text-[12.5px] text-white/40 truncate">{jour.resume}</p>
                     </div>
@@ -171,7 +178,7 @@ export default function Programme({ nav }: { nav: Navigation }) {
         </div>
         <p className="text-[12px] text-white/35 mt-2 leading-snug">
           Les temps de repos viennent du programme, séance par séance. Tu les modifies par pas de
-          15 s dans le détail d’un jour ou sur la fiche d’un exercice.
+          15 secondes dans le détail d’un jour, sur la fiche d’un exercice ou pendant la séance.
         </p>
       </section>
     </div>

@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react'
+import { formaterDuree } from '../lib/format'
 
 export function Carte({
   children,
@@ -102,7 +103,7 @@ export function Compteur({
   pas = 15,
   min = 15,
   max = 300,
-  suffixe = 's',
+  suffixe,
 }: {
   valeur: number
   onChange: (v: number) => void
@@ -111,24 +112,32 @@ export function Compteur({
   max?: number
   suffixe?: string
 }) {
+  // Sans suffixe, la valeur est une durée en secondes, écrite en toutes lettres.
+  const unite = suffixe ?? 'secondes'
   return (
     <div className="inline-flex items-center gap-1 rounded-xl bg-ink-900 border border-white/10 p-1">
       <button
         type="button"
-        aria-label={`Diminuer de ${pas} ${suffixe}`}
+        aria-label={`Diminuer de ${pas} ${unite}`}
         onClick={() => onChange(Math.max(min, valeur - pas))}
         disabled={valeur <= min}
         className="w-10 h-10 rounded-lg bg-ink-700 text-lg font-bold text-white active:bg-ink-600 disabled:opacity-30"
       >
         −
       </button>
-      <span className="min-w-[62px] text-center font-bold tabular-nums">
-        {valeur}
-        <span className="text-white/40 text-xs ml-0.5">{suffixe}</span>
-      </span>
+      {suffixe === undefined ? (
+        <span className="min-w-[108px] px-1 text-center text-[13px] leading-tight font-bold tabular-nums">
+          {formaterDuree(valeur)}
+        </span>
+      ) : (
+        <span className="min-w-[62px] text-center font-bold tabular-nums">
+          {valeur}
+          <span className="text-white/40 text-xs ml-0.5">{suffixe}</span>
+        </span>
+      )}
       <button
         type="button"
-        aria-label={`Augmenter de ${pas} ${suffixe}`}
+        aria-label={`Augmenter de ${pas} ${unite}`}
         onClick={() => onChange(Math.min(max, valeur + pas))}
         disabled={valeur >= max}
         className="w-10 h-10 rounded-lg bg-ink-700 text-lg font-bold text-white active:bg-ink-600 disabled:opacity-30"

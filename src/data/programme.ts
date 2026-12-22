@@ -11,6 +11,11 @@ export type Prescription = {
   reposSecondes: number
   echec?: Echec
   note?: string
+  /**
+   * Charge de départ, en kilogrammes, tant que l'exercice n'a aucun historique : poids d'assistance
+   * pour les tractions et les dips assistés (35 pour les tractions assistées).
+   */
+  chargeDepart?: number
 }
 
 export type Bloc = {
@@ -38,179 +43,127 @@ export type Jour = {
 }
 
 /**
- * La semaine va du lundi au dimanche (c'est l'ordre d'affichage). La salle n'est possible que du
- * jeudi au dimanche ; lundi, mardi et mercredi sont des jours de repos complet. On ne court jamais
- * AVANT la salle, mais on peut courir juste APRÈS : le samedi et le dimanche, un footing facile
- * clôt la journée, le soir, après la séance et sa marche inclinée.
+ * PROGRAMME EN VIGUEUR : huit semaines, à partir du mardi 22 décembre 2026 (voir DEBUT_CYCLE).
+ * Les exercices ne changent pas pendant ces huit semaines ; seules les charges progressent.
  *
- * Ordre des séances : haut du corps (jeudi), bas du corps (vendredi), tractions · dips · abdos
- * (samedi), full body (dimanche). Il alterne haut et bas : les jambes ne tombent jamais deux jours
- * de suite et les deux séances lourdes de haut du corps sont séparées de 48 h.
+ * La semaine va du lundi au dimanche (c'est l'ordre d'affichage) :
+ *   lundi     repos (footing facile possible)
+ *   mardi     full body + marche inclinée
+ *   mercredi  footing facile de 25 minutes, ou street
+ *   jeudi     jambes et abdos + marche inclinée
+ *   vendredi  repos
+ *   samedi    pecs, épaules, triceps + marche inclinée
+ *   dimanche  dos, biceps, abdos + marche inclinée
  *
- * Durées : jeudi et vendredi sont plus courts ; samedi et dimanche sont des séances COMPLÈTES, car
- * le week-end il y a le temps : ne pas les raccourcir.
- * PAS D'ENCHAÎNEMENTS NI DE SUPERSETS : la salle est partagée, on ne monopolise pas deux machines.
- * Un exercice à la fois, avec son repos. Le mécanisme `enchainement` reste dans le code mais n'est
- * plus utilisé.
+ * Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois avec son repos.
+ * Le mécanisme `enchainement` reste dans le code mais n'est plus utilisé.
  *
- * `id` est l'identité STABLE d'une séance : les temps de repos personnalisés (clé « id:exercice »),
- * la séance en cours et les exceptions datées s'y rattachent. `jour` est le jour où elle a lieu.
- * Les deux ne coïncident plus toujours, volontairement : la séance « lundi » est le haut du corps
- * (jeudi), « mardi » le bas du corps (vendredi), « tractions-vendredi » se fait le samedi. On déplace
- * les séances d'un jour à l'autre sans renommer leurs identifiants, pour que rien ne soit orphelin.
- * Ne pas « corriger » les identifiants.
+ * `id` est l'identité STABLE d'une séance : les temps de repos personnalisés (clé « id:exercice ») et
+ * la séance en cours s'y rattachent. `jour` est le jour où elle a lieu. Les identifiants de l'ancien
+ * programme ne sont volontairement pas réutilisés : les temps de repos qu'on avait réglés pour
+ * l'ancien programme ne s'appliquent donc pas aux nouvelles séances. L'historique (séances faites,
+ * charges, répétitions) est rangé par exercice, pas par séance : il n'est pas touché.
+ *
+ * Aucune abréviation dans ce qui s'affiche : « minutes », « secondes », jamais « min » ou « s ».
  */
+const NOTE_MARCHE = 'pente 6 %, vitesse 4,5 km/h'
+
+/** Marche inclinée de fin de séance : 30 minutes, avec minuteur et case à cocher dans l'onglet Séance. */
+function marche(): Bloc {
+  return {
+    titre: 'Marche inclinée',
+    exercices: [
+      {
+        exerciceId: 'marche-inclinee',
+        series: 1,
+        reps: '30 minutes',
+        reposSecondes: 0,
+        note: NOTE_MARCHE,
+      },
+    ],
+  }
+}
+
 export const SEMAINE: Jour[] = [
   {
     id: 'repos-lundi',
     jour: 'Lundi',
-    titre: 'Repos complet',
+    titre: 'Repos',
     type: 'repos',
-    resume: 'Récupération',
+    resume: 'Footing facile possible',
     court: 'repos',
     blocs: [],
-    note: 'Repos complet : ni salle ni course ce jour-là. Tes quatre séances sont concentrées du jeudi au dimanche, et la récupération de ces trois jours fait partie du programme.'
+    note: 'Jour de repos. Si tu en as envie, un footing facile est possible : allure de conversation, sans chercher la performance.',
   },
   {
-    id: 'repos-mardi',
+    id: 'fullbody-mardi',
     jour: 'Mardi',
-    titre: 'Repos complet',
-    type: 'repos',
-    resume: 'Récupération',
-    court: 'repos',
-    blocs: [],
-    note: 'Repos complet : ni salle ni course ce jour-là. Ces trois jours de récupération préparent la semaine de jeudi à dimanche.'
-  },
-  {
-    id: 'repos-mercredi',
-    jour: 'Mercredi',
-    titre: 'Repos complet',
-    type: 'repos',
-    resume: 'Récupération',
-    court: 'repos',
-    blocs: [],
-    note: 'Repos complet : ni salle ni course ce jour-là. Ces trois jours de récupération préparent la semaine de jeudi à dimanche.'
-  },
-  {
-    id: 'lundi',
-    jour: 'Jeudi',
-    titre: 'Haut du corps',
+    titre: 'Full body',
     type: 'seance',
-    resume: 'Épaules, dos, pecs, biceps, triceps',
-    court: 'haut du corps',
-    duree: '≈ 55 min',
-    note: 'Séance dense, sans enchaînements : un seul poste à la fois, pour ne pas bloquer deux machines à la salle. Repos serrés (45 à 120 s). Charge lourde ; dernière série à l’échec sur les tirages et l’isolation ; sur le développé incliné et le militaire, tu gardes 1 à 2 répétitions en réserve. Une série d’échauffement légère avant le premier gros exercice.',
+    resume: 'Pecs, dos, jambes, épaules, bras + marche inclinée',
+    court: 'full body',
+    duree: 'environ 50 minutes',
+    note: 'Séance complète sur tout le corps, suivie de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
-        titre: 'Épaules et dos',
+        titre: 'Séance',
         exercices: [
-          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '6-8', reposSecondes: 120 },
+          { exerciceId: 'developpe-couche-barre', series: 3, reps: '10-12', reposSecondes: 150 },
           {
-            exerciceId: 'tirage-vertical',
+            exerciceId: 'tractions-assistees',
             series: 3,
-            reps: '8-10',
-            reposSecondes: 90,
-            echec: 'derniere',
+            reps: '6-10',
+            reposSecondes: 120,
+            chargeDepart: 35,
           },
+          { exerciceId: 'squat-ou-presse', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'dips-assistes', series: 3, reps: '6-10', reposSecondes: 120 },
+          { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 90 },
         ],
       },
+      marche(),
+    ],
+  },
+  {
+    id: 'footing-mercredi',
+    jour: 'Mercredi',
+    titre: 'Footing facile ou street',
+    type: 'course',
+    resume: 'Footing de 25 minutes ou street',
+    court: 'footing',
+    duree: '25 minutes',
+    note: 'Footing facile de 25 minutes, allure de conversation : tu dois pouvoir parler en courant. Si tu préfères, tu peux faire du street à la place.',
+    blocs: [
       {
-        titre: 'Pecs et dos',
-        exercices: [
-          { exerciceId: 'developpe-incline-halteres', series: 3, reps: '8-10', reposSecondes: 120 },
-          {
-            exerciceId: 'ecartes-poulie',
-            series: 2,
-            reps: '12-15',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-          {
-            exerciceId: 'tirage-horizontal',
-            series: 3,
-            reps: '8-10',
-            reposSecondes: 90,
-            echec: 'derniere',
-          },
-        ],
-      },
-      {
-        titre: 'Épaules et dos (finition)',
+        titre: 'Footing facile',
         exercices: [
           {
-            exerciceId: 'elevations-laterales',
-            series: 3,
-            reps: '12-15',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-          { exerciceId: 'face-pull', series: 3, reps: '15', reposSecondes: 45 },
-        ],
-      },
-      {
-        titre: 'Bras',
-        exercices: [
-          {
-            exerciceId: 'curl-halteres-alternes',
-            series: 3,
-            reps: '10-12',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-          {
-            exerciceId: 'extensions-triceps',
-            series: 3,
-            reps: '10-12',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-        ],
-      },
-      {
-        titre: 'Fin de séance',
-        exercices: [
-          {
-            exerciceId: 'marche-inclinee',
+            exerciceId: 'footing',
             series: 1,
-            reps: '15-30 min',
+            reps: '25 minutes',
             reposSecondes: 0,
-            note: 'pente 6 %, 4,5 km/h',
+            note: 'ou street, au choix',
           },
         ],
       },
     ],
   },
   {
-    id: 'mardi',
-    jour: 'Vendredi',
-    titre: 'Bas du corps',
+    id: 'jambes-jeudi',
+    jour: 'Jeudi',
+    titre: 'Jambes et abdos',
     type: 'seance',
-    resume: 'Jambes uniquement',
+    resume: 'Jambes, abdos + marche inclinée',
     court: 'jambes',
-    duree: '≈ 40 min',
-    note: 'Séance sans enchaînements : un seul poste à la fois, pour ne pas bloquer deux machines à la salle. Tu gardes 1 à 2 répétitions en réserve sur le squat et le soulevé de terre roumain ; dernière série à l’échec sur les mollets et le curl des ischios. Une série d’échauffement légère avant le squat.',
+    duree: 'environ 45 minutes',
+    note: 'Séance jambes et abdos, suivie de la marche inclinée de 30 minutes.',
     blocs: [
       {
-        titre: 'Squat et mollets',
+        titre: 'Séance',
         exercices: [
-          { exerciceId: 'squat-ou-presse', series: 3, reps: '6-8', reposSecondes: 150 },
-          {
-            exerciceId: 'mollets-debout',
-            series: 3,
-            reps: '12-15',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-        ],
-      },
-      {
-        exercices: [
-          { exerciceId: 'souleve-de-terre-roumain', series: 3, reps: '8-10', reposSecondes: 120 },
-        ],
-      },
-      {
-        titre: 'Fentes et ischios',
-        exercices: [
+          { exerciceId: 'squat', series: 3, reps: '10-12', reposSecondes: 150 },
+          { exerciceId: 'souleve-de-terre-roumain', series: 3, reps: '10', reposSecondes: 120 },
           {
             exerciceId: 'fentes-marchees',
             series: 3,
@@ -218,195 +171,74 @@ export const SEMAINE: Jour[] = [
             reposSecondes: 90,
             note: 'par jambe',
           },
-          {
-            exerciceId: 'leg-curl',
-            series: 3,
-            reps: '10-12',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
+          { exerciceId: 'mollets-debout', series: 3, reps: '15', reposSecondes: 60 },
+          { exerciceId: 'releves-jambes-suspendu', series: 3, reps: '12', reposSecondes: 60 },
         ],
       },
-      {
-        titre: 'Fin de séance',
-        exercices: [
-          {
-            exerciceId: 'marche-inclinee',
-            series: 1,
-            reps: '15-30 min',
-            reposSecondes: 0,
-            note: 'pente 6 %, 4,5 km/h',
-          },
-        ],
-      },
+      marche(),
     ],
   },
   {
-    id: 'tractions-vendredi',
+    id: 'repos-vendredi',
+    jour: 'Vendredi',
+    titre: 'Repos',
+    type: 'repos',
+    resume: 'Récupération',
+    court: 'repos',
+    blocs: [],
+    note: 'Jour de repos complet : il prépare le week-end, qui compte deux séances.',
+  },
+  {
+    id: 'haut-samedi',
     jour: 'Samedi',
-    titre: 'Tractions · Dips · Abdos',
+    titre: 'Pecs, épaules, triceps',
     type: 'seance',
-    resume: 'Tractions, dips, biceps, abdos + footing',
-    court: 'tractions',
-    duree: '≈ 60 min + 20 min',
-    note: 'Ta séance pour progresser aux tractions et aux dips (avec de l’aide, puis les descentes lentes), tout en travaillant épaules, biceps et abdos. Le soir, un peu après la salle : footing facile de 20 min.',
+    resume: 'Pecs, épaules, triceps + marche inclinée',
+    court: 'pecs',
+    duree: 'environ 55 minutes',
+    note: 'Séance pecs, épaules et triceps, suivie de la marche inclinée de 30 minutes. Pour les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
-        titre: 'Tractions et dips',
+        titre: 'Séance',
+        exercices: [
+          { exerciceId: 'developpe-couche-barre', series: 3, reps: '10-12', reposSecondes: 150 },
+          { exerciceId: 'developpe-incline-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'dips-assistes', series: 3, reps: '6-10', reposSecondes: 120 },
+          { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 75 },
+          { exerciceId: 'extensions-triceps', series: 3, reps: '10-12', reposSecondes: 75 },
+        ],
+      },
+      marche(),
+    ],
+  },
+  {
+    id: 'dos-dimanche',
+    jour: 'Dimanche',
+    titre: 'Dos, biceps, abdos',
+    type: 'seance',
+    resume: 'Dos, biceps, abdos + marche inclinée',
+    court: 'dos',
+    duree: 'environ 45 minutes',
+    note: 'Séance dos, biceps et abdos, suivie de la marche inclinée de 30 minutes. Pour les tractions assistées, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    blocs: [
+      {
+        titre: 'Séance',
         exercices: [
           {
             exerciceId: 'tractions-assistees',
             series: 4,
             reps: '6-10',
             reposSecondes: 120,
-            note: 'paume vers toi — à 3 × 10, baisse l’aide de 5 kg',
+            chargeDepart: 35,
           },
-          { exerciceId: 'dips-assistes', series: 4, reps: '6-10', reposSecondes: 120 },
-        ],
-      },
-      {
-        titre: 'Descentes lentes',
-        exercices: [
-          {
-            exerciceId: 'negatives-tractions',
-            series: 3,
-            reps: '3-5',
-            reposSecondes: 90,
-            note: 'descente en 5 s',
-          },
-          {
-            exerciceId: 'negatives-dips',
-            series: 3,
-            reps: '3-5',
-            reposSecondes: 90,
-            note: 'descente en 5 s',
-          },
-        ],
-      },
-      {
-        titre: 'Épaules et biceps',
-        exercices: [
-          { exerciceId: 'elevations-laterales', series: 3, reps: '12-15', reposSecondes: 60 },
-          {
-            exerciceId: 'curl-biceps-barre',
-            series: 3,
-            reps: '10-12',
-            reposSecondes: 75,
-            echec: 'derniere',
-          },
-        ],
-      },
-      {
-        titre: 'Abdos',
-        exercices: [
-          { exerciceId: 'releves-jambes-suspendu', series: 3, reps: '12', reposSecondes: 60 },
+          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'curl-marteau', series: 3, reps: '10-12', reposSecondes: 90 },
           { exerciceId: 'crunch-poulie-haute', series: 3, reps: '15', reposSecondes: 60 },
         ],
       },
-      {
-        titre: 'Fin de séance',
-        exercices: [
-          {
-            exerciceId: 'marche-inclinee',
-            series: 1,
-            reps: '15-30 min',
-            reposSecondes: 0,
-            note: 'pente 6 %, 4,5 km/h',
-          },
-        ],
-      },
-      {
-        titre: 'Soir · Course',
-        exercices: [
-          {
-            exerciceId: 'footing',
-            series: 1,
-            reps: '20 min',
-            reposSecondes: 0,
-            note: 'le soir, un peu après la salle — allure facile, tu peux parler en courant',
-          },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'dimanche',
-    jour: 'Dimanche',
-    titre: 'Full body',
-    type: 'seance',
-    resume: 'Jambes, haut du corps, abdos + footing',
-    court: 'full body',
-    duree: '≈ 50 min + 25 min',
-    note: 'Séance complète du week-end : pas de paires, des repos normaux. Elle renforce ce que la semaine travaille peu : ischios, mollets et deltoïdes postérieurs. Les abdos de la veille (relevés, crunch) laissent la place à la planche. Tu gardes 1 à 2 répétitions en réserve sur le squat ; dernière série à l’échec sur le curl des ischios et les mollets. Le soir, un peu après la salle : footing facile de 25 min.',
-    blocs: [
-      {
-        exercices: [
-          {
-            exerciceId: 'squat-ou-presse',
-            series: 4,
-            reps: '8-10',
-            reposSecondes: 150,
-            note: 'presse conseillée : les jambes lourdes sont vendredi',
-          },
-          {
-            exerciceId: 'chest-press-incline-machine',
-            series: 3,
-            reps: '10-12',
-            reposSecondes: 90,
-          },
-          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
-        ],
-      },
-      {
-        titre: 'Ischios et mollets',
-        exercices: [
-          {
-            exerciceId: 'leg-curl',
-            series: 3,
-            reps: '10-12',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-          {
-            exerciceId: 'mollets-debout',
-            series: 3,
-            reps: '12-15',
-            reposSecondes: 60,
-            echec: 'derniere',
-          },
-        ],
-      },
-      {
-        titre: 'Épaules et abdos',
-        exercices: [
-          { exerciceId: 'face-pull', series: 3, reps: '15', reposSecondes: 45 },
-          { exerciceId: 'planche', series: 3, reps: '45 s', reposSecondes: 60 },
-        ],
-      },
-      {
-        titre: 'Fin de séance',
-        exercices: [
-          {
-            exerciceId: 'marche-inclinee',
-            series: 1,
-            reps: '30 min',
-            reposSecondes: 0,
-            note: 'pente 6 %, 4,5 km/h',
-          },
-        ],
-      },
-      {
-        titre: 'Soir · Course',
-        exercices: [
-          {
-            exerciceId: 'footing',
-            series: 1,
-            reps: '25 min',
-            reposSecondes: 0,
-            note: 'le soir, un peu après la salle — allure facile, tu peux parler en courant',
-          },
-        ],
-      },
+      marche(),
     ],
   },
 ]
@@ -496,26 +328,66 @@ export function exerciceEnchaineApres(jourId: string, exerciceId: string): strin
 
 export const REGLES = [
   {
-    titre: 'Jusqu’à l’échec',
-    texte:
-      'Tu t’arrêtes quand tu ne peux plus faire une répétition propre. Sur les gros exercices (développé incliné, squat, développé militaire, soulevé de terre roumain), tu t’arrêtes 1 à 2 répétitions avant l’échec.',
-  },
-  {
     titre: 'Un poste à la fois',
     texte:
       'Pas d’enchaînements : la salle est partagée. Tu fais toutes les séries d’un exercice, avec son repos, avant de passer au suivant.',
   },
   {
-    titre: 'Progression',
+    titre: 'Progression automatique',
     texte:
-      'Quand tu fais le haut de la fourchette de répétitions sur toutes les séries, tu augmentes le poids à la séance suivante.',
+      'Quand tu atteins le haut de la fourchette de répétitions sur toutes les séries, l’application te propose 2,5 kg de plus à la séance suivante. Pour les tractions et les dips assistés, elle te propose 5 kg d’assistance en moins. Sinon, tu gardes la même charge.',
+  },
+  {
+    titre: 'Tractions et dips assistés',
+    texte:
+      'La charge que tu notes est le poids d’assistance : plus il est bas, plus tu progresses. Départ des tractions assistées : 35 kg d’assistance.',
   },
   {
     titre: 'Marche inclinée',
     texte:
-      'En fin de séance : pente 6 %, vitesse 4,5 km/h, 30 minutes — 15 minutes les soirs d’école.',
+      'Après chaque séance de salle : 30 minutes, pente 6 %, vitesse 4,5 km/h, avec un minuteur et une case à cocher dans l’onglet Séance.',
+  },
+  {
+    titre: 'Huit semaines',
+    texte:
+      'Tu gardes les mêmes exercices pendant huit semaines, à partir du mardi 22 décembre 2026. Seules les charges évoluent.',
   },
 ]
+
+/** Premier jour du cycle de huit semaines : le mardi 22 décembre 2026. */
+export const DEBUT_CYCLE = '2026-12-22'
+export const SEMAINES_DU_CYCLE = 8
+
+export type EtatCycle =
+  | { etat: 'avant'; joursAvant: number }
+  | { etat: 'en-cours'; semaine: number }
+  | { etat: 'termine' }
+
+/**
+ * Semaine du cycle pour une date. La semaine 1 commence le mardi 22 décembre 2026 ; chaque semaine
+ * dure sept jours à partir d'un mardi (du mardi au lundi suivant).
+ */
+export function etatDuCycle(date = new Date()): EtatCycle {
+  const [a, m, j] = DEBUT_CYCLE.split('-').map(Number)
+  // Midi UTC pour les deux dates : le changement d'heure ne décale pas le nombre de jours.
+  const debut = Date.UTC(a, m - 1, j, 12)
+  const jour = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), 12)
+  const ecart = Math.round((jour - debut) / 86_400_000)
+  if (ecart < 0) return { etat: 'avant', joursAvant: -ecart }
+  const semaine = Math.floor(ecart / 7) + 1
+  if (semaine > SEMAINES_DU_CYCLE) return { etat: 'termine' }
+  return { etat: 'en-cours', semaine }
+}
+
+export function libelleCycle(date = new Date()): string {
+  const cycle = etatDuCycle(date)
+  if (cycle.etat === 'en-cours') return `Semaine ${cycle.semaine} sur ${SEMAINES_DU_CYCLE}`
+  if (cycle.etat === 'termine')
+    return `Les ${SEMAINES_DU_CYCLE} semaines sont terminées`
+  return cycle.joursAvant === 1
+    ? 'Début demain, mardi 22 décembre'
+    : 'Début le mardi 22 décembre 2026'
+}
 
 /** Vrai si l'exercice fait partie d'un bloc enchaîné ce jour-là. */
 export function estEnchaine(jourId: string, exerciceId: string): boolean {
@@ -524,6 +396,13 @@ export function estEnchaine(jourId: string, exerciceId: string): boolean {
   return jour.blocs.some(
     (bloc) => bloc.enchainement && bloc.exercices.some((p) => p.exerciceId === exerciceId),
   )
+}
+
+/** « 3 séries · 10-12 répétitions », « 1 série · 30 minutes » : ce qu'on lit à côté d'un exercice. */
+export function libellePrescription(p: Prescription): string {
+  const series = `${p.series} série${p.series > 1 ? 's' : ''}`
+  const reps = /^[\d-]+$/.test(p.reps) ? `${p.reps} répétitions` : p.reps
+  return `${series} · ${reps}`
 }
 
 /** Libellé du repos affiché à côté d'un exercice. */

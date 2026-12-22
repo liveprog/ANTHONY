@@ -111,6 +111,8 @@ export function seriesValidees(seance: SeanceLog): number {
 export type PerfExercice = {
   date: string
   poidsMax: number
+  /** Plus petite charge non nulle de la séance : pour l'assistance, la plus basse est la meilleure. */
+  poidsMin: number
   volume: number
   repsMax: number
   meilleureSerie: SerieLog | null
@@ -127,12 +129,14 @@ export function historiqueExercice(exerciceId: string, seances: SeanceLog[]): Pe
       const validees = ex.series.filter((v) => v.validee)
       if (validees.length === 0) return null
       const poidsMax = Math.max(...validees.map((v) => v.poids || 0))
+      const positifs = validees.map((v) => v.poids || 0).filter((p) => p > 0)
+      const poidsMin = positifs.length ? Math.min(...positifs) : 0
       const repsMax = Math.max(...validees.map((v) => v.reps || 0))
       const secondesMax = Math.max(...validees.map((v) => v.secondes || 0))
       const volume = validees.reduce((t, v) => t + volumeSerie(v), 0)
       const meilleureSerie =
         validees.slice().sort((a, b) => volumeSerie(b) - volumeSerie(a))[0] ?? null
-      return { date: s.date, poidsMax, volume, repsMax, meilleureSerie, secondesMax }
+      return { date: s.date, poidsMax, poidsMin, volume, repsMax, meilleureSerie, secondesMax }
     })
     .filter((p): p is PerfExercice => p !== null)
     .sort((a, b) => (a.date < b.date ? 1 : -1))
@@ -154,6 +158,8 @@ export function dernieresSeries(exerciceId: string, seances: SeanceLog[]): Serie
 export type Record1 = {
   exerciceId: string
   poidsMax: number
+  /** Assistance la plus basse jamais utilisée (0 si l'exercice n'est pas assisté ou sans historique). */
+  aideMin: number
   volumeMax: number
   repsMax: number
   secondesMax: number
@@ -165,11 +171,13 @@ export function records(seances: SeanceLog[]): Record1[] {
     const histo = historiqueExercice(ex.id, seances)
     if (histo.length === 0) return null
     const poidsMax = Math.max(...histo.map((h) => h.poidsMax))
+    const aides = histo.map((h) => h.poidsMin).filter((p) => p > 0)
+    const aideMin = ex.libelleCharge === 'aide' && aides.length ? Math.min(...aides) : 0
     const volumeMax = Math.max(...histo.map((h) => h.volume))
     const repsMax = Math.max(...histo.map((h) => h.repsMax))
     const secondesMax = Math.max(...histo.map((h) => h.secondesMax))
     const date = histo.find((h) => h.poidsMax === poidsMax)?.date ?? histo[0].date
-    return { exerciceId: ex.id, poidsMax, volumeMax, repsMax, secondesMax, date }
+    return { exerciceId: ex.id, poidsMax, aideMin, volumeMax, repsMax, secondesMax, date }
   }).filter((r): r is Record1 => r !== null)
 }
 
@@ -177,11 +185,11 @@ export function records(seances: SeanceLog[]): Record1[] {
 export function recordsBattus(
   seance: SeanceLog,
   seances: SeanceLog[],
-): { exerciceId: string; type: 'poids' | 'reps' | 'volume' | 'temps'; avant: number; apres: number }[] {
+): { exerciceId: string; type: 'poids' | 'reps' | 'volume' | 'temps' | 'aide'; avant: number; apres: number }[] {
   const precedentes = seances.filter((s) => s.terminee && s.id !== seance.id)
   const battus: {
     exerciceId: string
-    type: 'poids' | 'reps' | 'volume' | 'temps'
+    type: 'poids' | 'reps' | 'volume' | 'temps' | 'aide'
     avant: number
     apres: number
   }[] = []
@@ -201,6 +209,17 @@ export function recordsBattus(
       if (apresVol > avantVol && apresVol > 0)
         battus.push({ exerciceId: ex.exerciceId, type: 'volume', avant: avantVol, apres: apresVol })
     } else if (type === 'reps') {
+      if (exercice(ex.exerciceId).libelleCharge === 'aide') {
+        // Assistance : un record, c'est une assistance plus basse qu'avant.
+        const anciennes = histo.map((h) => h.poidsMin).filter((p) => p > 0)
+        const nouvelles = validees.map((s) => s.poids || 0).filter((p) => p > 0)
+        if (anciennes.length && nouvelles.length) {
+          const avantAide = Math.min(...anciennes)
+          const apresAide = Math.min(...nouvelles)
+          if (apresAide < avantAide)
+            battus.push({ exerciceId: ex.exerciceId, type: 'aide', avant: avantAide, apres: apresAide })
+        }
+      }
       const avant = histo.length ? Math.max(...histo.map((h) => h.repsMax)) : 0
       const apres = Math.max(...validees.map((s) => s.reps || 0))
       if (apres > avant && apres > 0) battus.push({ exerciceId: ex.exerciceId, type: 'reps', avant, apres })

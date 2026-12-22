@@ -5,23 +5,23 @@
 export const ETAPES: Record<string, string[]> = {
   'developpe-couche-barre': [
     'Allongé, omoplates serrées, pieds au sol : décale la barre et stabilise-la bras tendus au-dessus des pectoraux.',
-    'Inspire et descends la barre en 2 s vers le bas des pectoraux, coudes à 45-60° du buste.',
+    'Inspire et descends la barre en 2 secondes vers le bas des pectoraux, coudes à 45-60° du buste.',
     'Pousse en expirant jusqu’à l’extension complète, sans décoller les fessiers du banc.',
   ],
   'developpe-incline-halteres': [
     'Banc incliné à 30°, omoplates serrées : haltères au-dessus du haut des pectoraux, bras tendus.',
-    'Descends en 2-3 s jusqu’à sentir l’étirement des pectoraux, coudes à 45-60° du buste.',
+    'Descends en 2-3 secondes jusqu’à sentir l’étirement des pectoraux, coudes à 45-60° du buste.',
     'Pousse en expirant jusqu’à l’extension, sans claquer les haltères.',
   ],
   'ecartes-poulie': [
     'Mains aux poignées, bras ouverts à hauteur d’épaules, coudes à peine fléchis : étirement des pectoraux.',
     'Rapproche les mains devant la poitrine en serrant les pectoraux, coudes fixes.',
-    'Reviens en 3 s jusqu’à l’étirement, sans laisser la charge tirer sur les épaules.',
+    'Reviens en 3 secondes jusqu’à l’étirement, sans laisser la charge tirer sur les épaules.',
   ],
   'chest-press-incline-machine': [
     'Siège réglé pour avoir les poignées au niveau du haut des pectoraux, dos et omoplates collés au dossier.',
     'Pousse jusqu’à l’extension, en gardant une petite flexion des coudes à la fin.',
-    'Reviens en 3 s jusqu’à sentir l’étirement du haut des pectoraux, sans laisser la charge claquer.',
+    'Reviens en 3 secondes jusqu’à sentir l’étirement du haut des pectoraux, sans laisser la charge claquer.',
   ],
   'rowing-haltere-un-bras': [
     'Main et genou en appui sur le banc, dos à plat, buste parallèle au sol, bras tendu vers le bas.',
@@ -36,7 +36,7 @@ export const ETAPES: Record<string, string[]> = {
   'elevations-laterales': [
     'Debout, buste très légèrement penché en avant, coudes à peine fléchis et figés.',
     'Monte les coudes jusqu’à l’horizontale, sans hausser les épaules.',
-    'Redescends en 2-3 s en gardant la tension sur le deltoïde.',
+    'Redescends en 2-3 secondes en gardant la tension sur le deltoïde.',
   ],
   'curl-biceps-barre': [
     'Debout, coudes collés au buste, bras déroulés, poignets solides.',
@@ -49,6 +49,11 @@ export const ETAPES: Record<string, string[]> = {
     'Remonte lentement en gardant la tension, sans laisser la charge te redresser.',
   ],
   'squat-ou-presse': [
+    'Dos et bassin collés au dossier, pieds à largeur d’épaules au milieu de la plateforme, jambes presque tendues.',
+    'Descends en 2 à 3 secondes jusqu’à ce que les genoux approchent la poitrine, sans décoller le bassin.',
+    'Pousse dans tout le pied jusqu’à la quasi-extension, sans verrouiller les genoux.',
+  ],
+  squat: [
     'Barre installée, grande inspiration, ventre gainé, pieds à largeur d’épaules.',
     'Descends jusqu’à la cuisse parallèle au sol, genoux dans l’axe des pieds, dos neutre.',
     'Remonte en poussant dans tout le pied et expire en passant le point difficile.',
@@ -123,9 +128,14 @@ export const ETAPES: Record<string, string[]> = {
     'Redescends en freinant, sans partir en balancier.',
   ],
   'marche-inclinee': [
-    'Inclinaison 10-12 %, vitesse 5-6 km/h : buste droit, sans t’accrocher aux poignées.',
+    'Règle le tapis : pente 6 %, vitesse 4,5 km/h. Buste droit, sans t’accrocher aux poignées.',
     'Déroule le pas complètement, du talon à la pointe.',
-    'Garde une allure où tu peux parler mais pas chanter, 25-30 min.',
+    'Garde une allure où tu peux parler mais pas chanter, pendant 30 minutes.',
+  ],
+  'pec-deck': [
+    'Siège réglé à hauteur de poitrine, dos collé au dossier, bras ouverts : étirement des pectoraux.',
+    'Rapproche les bras devant toi en serrant les pectoraux, coudes à peine fléchis.',
+    'Reviens en 3 secondes jusqu’à l’étirement, sans laisser la charge claquer.',
   ],
   'extensions-triceps': [
     'Debout face à la poulie, buste légèrement penché, coudes collés au buste et immobiles.',

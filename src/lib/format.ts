@@ -21,10 +21,13 @@ export function nombre(valeur: number, decimales = 0): string {
   })
 }
 
+/** Durée en toutes lettres : « 2 minutes 30 secondes », « 1 minute », « 45 secondes ». */
 export function formaterDuree(secondes: number): string {
   const m = Math.floor(secondes / 60)
   const s = Math.round(secondes % 60)
-  if (m === 0) return `${s} s`
-  if (s === 0) return `${m} min`
-  return `${m} min ${s} s`
+  const minutes = `${m} minute${m > 1 ? 's' : ''}`
+  const sec = `${s} seconde${s > 1 ? 's' : ''}`
+  if (m === 0) return sec
+  if (s === 0) return minutes
+  return `${minutes} ${sec}`
 }
