@@ -112,13 +112,13 @@ export const SEMAINE: Jour[] = [
           {
             exerciceId: 'tractions-assistees',
             series: 3,
-            reps: '6-10',
+            reps: '8',
             reposSecondes: 120,
             chargeDepart: 35,
           },
           { exerciceId: 'squat-ou-presse', series: 3, reps: '10-12', reposSecondes: 120 },
           { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'dips-assistes', series: 3, reps: '6-10', reposSecondes: 120 },
+          { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
           { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 90 },
         ],
       },
@@ -154,14 +154,22 @@ export const SEMAINE: Jour[] = [
     jour: 'Jeudi',
     titre: 'Jambes et abdos',
     type: 'seance',
-    resume: 'Jambes, abdos + marche inclinée',
+    resume: 'Tractions, dips, jambes, abdos + marche inclinée',
     court: 'jambes',
-    duree: 'environ 45 minutes',
-    note: 'Séance jambes et abdos, suivie de la marche inclinée de 30 minutes.',
+    duree: 'environ 52 minutes',
+    note: 'Tractions et dips en début de séance, quand tu es frais, puis jambes et abdos, suivis de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
         titre: 'Séance',
         exercices: [
+          {
+            exerciceId: 'tractions-assistees',
+            series: 3,
+            reps: '8',
+            reposSecondes: 120,
+            chargeDepart: 35,
+          },
+          { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
           { exerciceId: 'squat', series: 3, reps: '10-12', reposSecondes: 150 },
           { exerciceId: 'souleve-de-terre-roumain', series: 3, reps: '10', reposSecondes: 120 },
           {
@@ -171,7 +179,6 @@ export const SEMAINE: Jour[] = [
             reposSecondes: 90,
             note: 'par jambe',
           },
-          { exerciceId: 'mollets-debout', series: 3, reps: '15', reposSecondes: 60 },
           { exerciceId: 'releves-jambes-suspendu', series: 3, reps: '12', reposSecondes: 60 },
         ],
       },
@@ -193,10 +200,10 @@ export const SEMAINE: Jour[] = [
     jour: 'Samedi',
     titre: 'Pecs, épaules, triceps',
     type: 'seance',
-    resume: 'Pecs, épaules, triceps + marche inclinée',
+    resume: 'Pecs, épaules, dips, tractions + marche inclinée',
     court: 'pecs',
-    duree: 'environ 55 minutes',
-    note: 'Séance pecs, épaules et triceps, suivie de la marche inclinée de 30 minutes. Pour les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    duree: 'environ 56 minutes',
+    note: 'Séance pecs, épaules et triceps, suivie de la marche inclinée de 30 minutes. Pour les dips et les tractions assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
         titre: 'Séance',
@@ -204,9 +211,15 @@ export const SEMAINE: Jour[] = [
           { exerciceId: 'developpe-couche-barre', series: 3, reps: '10-12', reposSecondes: 150 },
           { exerciceId: 'developpe-incline-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
           { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'dips-assistes', series: 3, reps: '6-10', reposSecondes: 120 },
+          { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
+          {
+            exerciceId: 'tractions-assistees',
+            series: 3,
+            reps: '8',
+            reposSecondes: 120,
+            chargeDepart: 35,
+          },
           { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 75 },
-          { exerciceId: 'extensions-triceps', series: 3, reps: '10-12', reposSecondes: 75 },
         ],
       },
       marche(),
@@ -217,24 +230,24 @@ export const SEMAINE: Jour[] = [
     jour: 'Dimanche',
     titre: 'Dos, biceps, abdos',
     type: 'seance',
-    resume: 'Dos, biceps, abdos + marche inclinée',
+    resume: 'Tractions, dips, dos, abdos + marche inclinée',
     court: 'dos',
-    duree: 'environ 45 minutes',
-    note: 'Séance dos, biceps et abdos, suivie de la marche inclinée de 30 minutes. Pour les tractions assistées, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    duree: 'environ 46 minutes',
+    note: 'Séance dos, biceps et abdos, suivie de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
         titre: 'Séance',
         exercices: [
           {
             exerciceId: 'tractions-assistees',
-            series: 4,
-            reps: '6-10',
+            series: 3,
+            reps: '8',
             reposSecondes: 120,
             chargeDepart: 35,
           },
+          { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
           { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 120 },
           { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'curl-marteau', series: 3, reps: '10-12', reposSecondes: 90 },
           { exerciceId: 'crunch-poulie-haute', series: 3, reps: '15', reposSecondes: 60 },
         ],
       },
@@ -250,7 +263,19 @@ export type Exception = {
   texte: string
 }
 
-export const EXCEPTIONS: Exception[] = []
+export const EXCEPTIONS: Exception[] = [
+  {
+    date: '2026-12-22',
+    jourId: 'footing-mercredi',
+    texte: 'Cette semaine seulement : tu n’as pas pu aller à la salle ce mardi, le footing prend sa place.',
+  },
+  {
+    date: '2026-12-23',
+    jourId: 'fullbody-sans-presse',
+    texte:
+      'Cette semaine seulement : le full body est décalé à ce mercredi, sans la presse à cuisses pour garder les jambes fraîches avant le jeudi.',
+  },
+]
 
 function cleDate(d: Date): string {
   const mois = `${d.getMonth() + 1}`.padStart(2, '0')
@@ -268,7 +293,29 @@ export function exceptionPour(date = new Date()): Exception | undefined {
   return EXCEPTIONS.find((e) => e.date === cleDate(date))
 }
 
-export const JOURS_PAR_ID: Record<string, Jour> = Object.fromEntries(SEMAINE.map((j) => [j.id, j]))
+/**
+ * Séances qui n'existent que par exception (absentes de la liste « La semaine ») : le full body du
+ * mercredi 23 décembre 2026, sans la presse à cuisses.
+ */
+const FULLBODY = SEMAINE.find((j) => j.id === 'fullbody-mardi') as Jour
+export const JOURS_EXCEPTIONNELS: Jour[] = [
+  {
+    ...FULLBODY,
+    id: 'fullbody-sans-presse',
+    jour: 'Mercredi',
+    resume: 'Full body sans la presse + marche inclinée',
+    duree: 'environ 42 minutes',
+    note: 'Full body décalé au mercredi, sans la presse à cuisses : tu as séance de jambes le lendemain. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    blocs: FULLBODY.blocs.map((b) => ({
+      ...b,
+      exercices: b.exercices.filter((p) => p.exerciceId !== 'squat-ou-presse'),
+    })),
+  },
+]
+
+export const JOURS_PAR_ID: Record<string, Jour> = Object.fromEntries(
+  [...SEMAINE, ...JOURS_EXCEPTIONNELS].map((j) => [j.id, j]),
+)
 
 /** Index JS getDay() (0 = dimanche) -> nom du jour, tel qu'écrit dans `jour`. */
 const NOMS_JOURS = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi']
@@ -336,6 +383,11 @@ export const REGLES = [
     titre: 'Progression automatique',
     texte:
       'Quand tu atteins le haut de la fourchette de répétitions sur toutes les séries, l’application te propose 2,5 kg de plus à la séance suivante. Pour les tractions et les dips assistés, elle te propose 5 kg d’assistance en moins. Sinon, tu gardes la même charge.',
+  },
+  {
+    titre: 'Tractions et dips à chaque séance',
+    texte:
+      'À chaque séance de salle : 3 séries de 8 tractions assistées et 3 séries de 8 dips assistés, avec 1 ou 2 répétitions en réserve (sans aller à l’échec). Dès que tu fais 3 séries de 8 propres, l’assistance baisse de 5 kg.',
   },
   {
     titre: 'Tractions et dips assistés',

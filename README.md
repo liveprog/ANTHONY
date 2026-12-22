@@ -33,10 +33,19 @@ semaine dure sept jours, de mardi à lundi). La semaine :
 | Lundi | repos (footing facile possible) |
 | Mardi | full body (≈ 50 minutes) + marche inclinée |
 | Mercredi | footing facile de 25 minutes, ou street |
-| Jeudi | jambes et abdos (≈ 45 minutes) + marche inclinée |
+| Jeudi | tractions, dips, jambes et abdos (≈ 52 minutes) + marche inclinée |
 | Vendredi | repos |
-| Samedi | pecs, épaules, triceps (≈ 55 minutes) + marche inclinée |
-| Dimanche | dos, biceps, abdos (≈ 45 minutes) + marche inclinée |
+| Samedi | pecs, épaules, dips, tractions (≈ 56 minutes) + marche inclinée |
+| Dimanche | tractions, dips, dos, abdos (≈ 46 minutes) + marche inclinée |
+
+**3 séries de 8 tractions assistées et 3 séries de 8 dips assistés à chaque séance de salle**, sans
+aller à l'échec : dès que les 3 séries de 8 sont propres, l'assistance baisse de 5 kg. Pour faire
+de la place, les mollets (jeudi), les extensions triceps (samedi) et le curl marteau (dimanche)
+ne sont plus au programme (ils restent dans le catalogue, avec leur historique).
+
+Cette semaine seulement (exceptions datées) : mardi 22 décembre, footing à la place de la salle ;
+mercredi 23 décembre, full body sans la presse à cuisses (séance de jambes le lendemain), via
+`EXCEPTIONS` et `JOURS_EXCEPTIONNELS`. Le mardi 29, le programme normal reprend.
 
 Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois. Chaque exercice
 affiche ses séries, ses répétitions et son temps de repos (modifiable par pas de 15 secondes), la

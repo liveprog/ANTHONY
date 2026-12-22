@@ -149,7 +149,7 @@ export default function Programme({ nav }: { nav: Navigation }) {
           <Carte className="p-3.5 border-amber-400/25 bg-amber-400/[0.05]">
             <p className="text-[12.5px] leading-relaxed text-amber-100/85">
               <span className="font-bold">À noter.</span> {exceptions.map((e) => e.texte).join(' ')}{' '}
-              Les vendredis suivants restent des jours de repos.
+              Le reste de la semaine ne change pas.
             </p>
           </Carte>
         </section>
