@@ -50,7 +50,7 @@ export type Jour = {
  *   lundi     repos (footing facile possible)
  *   mardi     full body + marche inclinée
  *   mercredi  footing facile de 25 minutes, ou street
- *   jeudi     jambes et abdos + marche inclinée
+ *   jeudi     full body (jambes, tractions, dips, abdos) + marche inclinée
  *   vendredi  repos
  *   samedi    pecs, épaules, triceps + marche inclinée
  *   dimanche  dos, biceps, abdos + marche inclinée
@@ -150,14 +150,16 @@ export const SEMAINE: Jour[] = [
     ],
   },
   {
+    // L'identifiant reste « jambes-jeudi » (identité stable, voir plus haut) : la séance est devenue
+    // un full body, sans séance de jambes isolée, avec exactement les mêmes exercices.
     id: 'jambes-jeudi',
     jour: 'Jeudi',
-    titre: 'Jambes et abdos',
+    titre: 'Full body',
     type: 'seance',
-    resume: 'Tractions, dips, jambes, abdos + marche inclinée',
-    court: 'jambes',
+    resume: 'Jambes, tractions, dips, abdos + marche inclinée',
+    court: 'full body',
     duree: 'environ 52 minutes',
-    note: 'Tractions et dips en début de séance, quand tu es frais, puis jambes et abdos, suivis de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    note: 'Full body : les jambes se travaillent ici, il n’y a plus de séance de jambes séparée. Tractions et dips en début de séance, quand tu es frais, puis jambes et abdos, suivis de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
         titre: 'Séance',
@@ -305,7 +307,7 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
     jour: 'Mercredi',
     resume: 'Full body sans la presse + marche inclinée',
     duree: 'environ 42 minutes',
-    note: 'Full body décalé au mercredi, sans la presse à cuisses : tu as séance de jambes le lendemain. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    note: 'Full body décalé au mercredi, sans la presse à cuisses : tu travailles les jambes le lendemain. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: FULLBODY.blocs.map((b) => ({
       ...b,
       exercices: b.exercices.filter((p) => p.exerciceId !== 'squat-ou-presse'),
