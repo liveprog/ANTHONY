@@ -211,7 +211,16 @@ export default function Seance({
   // Reprend la séance en cours si elle correspond, sinon en prépare une nouvelle.
   useEffect(() => {
     if (jour.type === 'repos') return
-    if (enCours && enCours.jourId === jourId && enCours.date === dateDuJour()) return
+    if (enCours && enCours.jourId === jourId && enCours.date === dateDuJour()) {
+      // Séance du jour déjà ouverte, mais le programme a changé depuis et rien n'a été validé :
+      // on la reconstruit avec les exercices à jour. Dès qu'une série est validée, on la garde.
+      const voulus = toutesLesPrescriptions(jour).map((p) => p.exerciceId).join('|')
+      const presents = enCours.exercices.map((e) => e.exerciceId).join('|')
+      if (seriesValidees(enCours) === 0 && voulus !== presents) {
+        storeSeanceEnCours.set(creerSeance(jourId, seances))
+      }
+      return
+    }
     if (enCours && (enCours.jourId !== jourId || enCours.date !== dateDuJour())) {
       if (seriesValidees(enCours) > 0 && enCours.date === dateDuJour()) return
     }

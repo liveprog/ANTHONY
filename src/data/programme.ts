@@ -50,7 +50,7 @@ export type Jour = {
  *   lundi     repos (footing facile possible)
  *   mardi     full body + marche inclinée
  *   mercredi  footing facile de 25 minutes, ou street
- *   jeudi     full body (jambes, tractions, dips, abdos) + marche inclinée
+ *   jeudi     full body (surtout haut du corps, 2 exercices de jambes, abdos) + marche inclinée
  *   vendredi  repos
  *   samedi    pecs, épaules, triceps + marche inclinée
  *   dimanche  dos, biceps, abdos + marche inclinée
@@ -150,16 +150,16 @@ export const SEMAINE: Jour[] = [
     ],
   },
   {
-    // L'identifiant reste « jambes-jeudi » (identité stable, voir plus haut) : la séance est devenue
-    // un full body, sans séance de jambes isolée, avec exactement les mêmes exercices.
+    // L'identifiant reste « jambes-jeudi » (identité stable, voir plus haut). « Full body » veut dire :
+    // surtout du haut du corps, avec 2 ou 3 exercices de jambes. Jamais une séance de jambes.
     id: 'jambes-jeudi',
     jour: 'Jeudi',
     titre: 'Full body',
     type: 'seance',
-    resume: 'Jambes, tractions, dips, abdos + marche inclinée',
+    resume: 'Haut du corps, squat, soulevé de terre roumain, abdos + marche inclinée',
     court: 'full body',
-    duree: 'environ 52 minutes',
-    note: 'Full body : les jambes se travaillent ici, il n’y a plus de séance de jambes séparée. Tractions et dips en début de séance, quand tu es frais, puis jambes et abdos, suivis de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    duree: 'environ 58 minutes',
+    note: 'Full body : surtout le haut du corps, sans négliger les jambes (squat et soulevé de terre roumain). Tractions et dips en début de séance, quand tu es frais, puis pecs, dos, jambes et abdos, suivis de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
         titre: 'Séance',
@@ -172,15 +172,10 @@ export const SEMAINE: Jour[] = [
             chargeDepart: 35,
           },
           { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
+          { exerciceId: 'developpe-incline-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 120 },
           { exerciceId: 'squat', series: 3, reps: '10-12', reposSecondes: 150 },
           { exerciceId: 'souleve-de-terre-roumain', series: 3, reps: '10', reposSecondes: 120 },
-          {
-            exerciceId: 'fentes-marchees',
-            series: 3,
-            reps: '10',
-            reposSecondes: 90,
-            note: 'par jambe',
-          },
           { exerciceId: 'releves-jambes-suspendu', series: 3, reps: '12', reposSecondes: 60 },
         ],
       },
