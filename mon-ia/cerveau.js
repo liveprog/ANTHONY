@@ -73,9 +73,11 @@
         const j = c / (A.size + B.size - c);
         if (j === 1) s = 2; else if (!Q.length || !p.q.some(m => !VIDES.has(m))) s = Math.max(s, j);
       }
-      if (s > 0) res.push({ ...p, score: s });
+      const kq = p.q ? cles(p.q.join(' ')) : [];
+      const net = kq.length ? kq.filter(k => Q.some(x => proche(x, k))).length / kq.length : 0;
+      if (s > 0) res.push({ ...p, score: s, net });
     }
-    return res.sort((a, b) => b.score - a.score || (b.q ? 1 : 0) - (a.q ? 1 : 0));
+    return res.sort((a, b) => (b.score + .15 * b.net) - (a.score + .15 * a.net) || (b.q ? 1 : 0) - (a.q ? 1 : 0));
   }
 
   function repondre(index, question) {
@@ -100,5 +102,5 @@
     return n;
   }
 
-  root.Cerveau = { mots, cles, decouper, indexer, repondre, corriger };
+  root.Cerveau = { mots, cles, decouper, indexer, chercher, repondre, corriger };
 })(typeof window === 'undefined' ? globalThis : window);
