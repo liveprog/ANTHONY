@@ -46,7 +46,7 @@ ne sont plus au programme (ils restent dans le catalogue, avec leur historique).
 Cette semaine seulement (exceptions datées) : mardi 22 décembre, footing à la place de la salle ;
 mercredi 23 décembre, full body sans la presse à cuisses (séance de jambes le lendemain), via
 `EXCEPTIONS` et `JOURS_EXCEPTIONNELS`. Le mardi 29, le programme normal reprend. Dimanche 27 décembre :
-machine assistée en panne, descentes lentes de traction et de dips (3 × 5) à la place des tractions et
+machine assistée en panne, curl barre et extensions triceps (3 × 10-12) à la place des tractions et
 des dips assistés (`dos-sans-machine`).
 
 Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois. Chaque exercice

@@ -276,7 +276,7 @@ export const EXCEPTIONS: Exception[] = [
     date: '2026-12-27',
     jourId: 'dos-sans-machine',
     texte:
-      'Dimanche 27 décembre seulement : la machine à tractions et dips assistés est en panne, les descentes lentes la remplacent.',
+      'Dimanche 27 décembre seulement : la machine à tractions et dips assistés est en panne, le curl biceps à la barre et les extensions triceps la remplacent.',
   },
 ]
 
@@ -299,7 +299,7 @@ export function exceptionPour(date = new Date()): Exception | undefined {
 /**
  * Séances qui n'existent que par exception (absentes de la liste « La semaine ») : le full body du
  * mercredi 23 décembre 2026, sans la presse à cuisses, et la séance dos du dimanche 27 décembre 2026,
- * sans la machine assistée (en panne) : descentes lentes à la place des tractions et des dips assistés.
+ * sans la machine assistée (en panne) : curl barre et extensions triceps à la place des tractions et des dips assistés.
  */
 const FULLBODY = SEMAINE.find((j) => j.id === 'fullbody-mardi') as Jour
 const DOS = SEMAINE.find((j) => j.id === 'dos-dimanche') as Jour
@@ -319,15 +319,15 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
   {
     ...DOS,
     id: 'dos-sans-machine',
-    resume: 'Descentes lentes, dos, abdos + marche inclinée',
-    note: 'Séance dos, biceps et abdos, suivie de la marche inclinée de 30 minutes. La machine à tractions et dips assistés ne marche pas aujourd’hui : les descentes lentes la remplacent (monte en haut avec une marche ou un saut, puis descends en 5 secondes pleines).',
+    resume: 'Dos, curl, triceps, abdos + marche inclinée',
+    note: 'Séance dos, biceps et abdos, suivie de la marche inclinée de 30 minutes. La machine à tractions et dips assistés ne marche pas aujourd’hui : le curl biceps à la barre et les extensions triceps la remplacent.',
     blocs: DOS.blocs.map((b) => ({
       ...b,
       exercices: b.exercices.map((p) =>
         p.exerciceId === 'tractions-assistees'
-          ? { exerciceId: 'negatives-tractions', series: 3, reps: '5', reposSecondes: 120 }
+          ? { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 90 }
           : p.exerciceId === 'dips-assistes'
-            ? { exerciceId: 'negatives-dips', series: 3, reps: '5', reposSecondes: 120 }
+            ? { exerciceId: 'extensions-triceps', series: 3, reps: '10-12', reposSecondes: 75 }
             : p,
       ),
     })),
