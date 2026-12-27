@@ -272,6 +272,12 @@ export const EXCEPTIONS: Exception[] = [
     texte:
       'Cette semaine seulement : le full body est décalé à ce mercredi, sans la presse à cuisses pour garder les jambes fraîches avant le jeudi.',
   },
+  {
+    date: '2026-12-27',
+    jourId: 'dos-sans-machine',
+    texte:
+      'Dimanche 27 décembre seulement : la machine à tractions et dips assistés est en panne, les descentes lentes la remplacent.',
+  },
 ]
 
 function cleDate(d: Date): string {
@@ -292,9 +298,11 @@ export function exceptionPour(date = new Date()): Exception | undefined {
 
 /**
  * Séances qui n'existent que par exception (absentes de la liste « La semaine ») : le full body du
- * mercredi 23 décembre 2026, sans la presse à cuisses.
+ * mercredi 23 décembre 2026, sans la presse à cuisses, et la séance dos du dimanche 27 décembre 2026,
+ * sans la machine assistée (en panne) : descentes lentes à la place des tractions et des dips assistés.
  */
 const FULLBODY = SEMAINE.find((j) => j.id === 'fullbody-mardi') as Jour
+const DOS = SEMAINE.find((j) => j.id === 'dos-dimanche') as Jour
 export const JOURS_EXCEPTIONNELS: Jour[] = [
   {
     ...FULLBODY,
@@ -306,6 +314,22 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
     blocs: FULLBODY.blocs.map((b) => ({
       ...b,
       exercices: b.exercices.filter((p) => p.exerciceId !== 'squat-ou-presse'),
+    })),
+  },
+  {
+    ...DOS,
+    id: 'dos-sans-machine',
+    resume: 'Descentes lentes, dos, abdos + marche inclinée',
+    note: 'Séance dos, biceps et abdos, suivie de la marche inclinée de 30 minutes. La machine à tractions et dips assistés ne marche pas aujourd’hui : les descentes lentes la remplacent (monte en haut avec une marche ou un saut, puis descends en 5 secondes pleines).',
+    blocs: DOS.blocs.map((b) => ({
+      ...b,
+      exercices: b.exercices.map((p) =>
+        p.exerciceId === 'tractions-assistees'
+          ? { exerciceId: 'negatives-tractions', series: 3, reps: '5', reposSecondes: 120 }
+          : p.exerciceId === 'dips-assistes'
+            ? { exerciceId: 'negatives-dips', series: 3, reps: '5', reposSecondes: 120 }
+            : p,
+      ),
     })),
   },
 ]
