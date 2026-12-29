@@ -102,7 +102,7 @@ export const SEMAINE: Jour[] = [
     type: 'seance',
     resume: 'Pecs, dos, jambes, épaules, bras + marche inclinée',
     court: 'full body',
-    duree: 'environ 68 minutes',
+    duree: 'environ 58 minutes',
     note: 'Séance complète sur tout le corps, suivie de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
@@ -117,12 +117,12 @@ export const SEMAINE: Jour[] = [
             chargeDepart: 35,
           },
           { exerciceId: 'squat-ou-presse', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 90 },
           { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
-          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 75 },
-          { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'curl-biceps-barre', series: 2, reps: '10-12', reposSecondes: 60 },
         ],
       },
       marche(),
@@ -279,7 +279,7 @@ export const EXCEPTIONS: Exception[] = [
     date: '2026-12-29',
     jourId: 'fullbody-sans-machine',
     texte:
-      'Mardi 29 décembre seulement : la machine à tractions et dips assistés est en panne. Le tirage vertical remplace les tractions, le développé incliné haltères et les extensions triceps remplacent les dips.',
+      'Mardi 29 décembre seulement : la machine à tractions et dips assistés est en panne. Le tirage vertical remplace les tractions, le développé incliné haltères et les extensions triceps remplacent les dips, et la presse à cuisses saute pour tenir en une heure.',
   },
   {
     date: '2026-12-27',
@@ -318,7 +318,7 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
     id: 'fullbody-sans-presse',
     jour: 'Mercredi',
     resume: 'Full body sans la presse + marche inclinée',
-    duree: 'environ 60 minutes',
+    duree: 'environ 50 minutes',
     note: 'Full body décalé au mercredi, sans la presse à cuisses : tu travailles les jambes le lendemain. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: FULLBODY.blocs.map((b) => ({
       ...b,
@@ -329,12 +329,12 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
     ...FULLBODY,
     id: 'fullbody-sans-machine',
     resume: 'Full body sans machine assistée + marche inclinée',
-    duree: 'environ 68 minutes',
-    note: 'Full body du mardi 29 décembre. La machine à tractions et dips assistés ne marche pas : le tirage vertical (4 séries) remplace les tractions, le développé incliné haltères et les extensions triceps remplacent les dips.',
+    duree: 'environ 54 minutes',
+    note: 'Full body du mardi 29 décembre, une heure maximum. La machine à tractions et dips assistés ne marche pas : le tirage vertical (4 séries) remplace les tractions, le développé incliné haltères et les extensions triceps remplacent les dips. La presse à cuisses est retirée pour tenir en une heure.',
     blocs: FULLBODY.blocs.map((b) => ({
       ...b,
       exercices: b.exercices
-        .filter((p) => p.exerciceId !== 'tirage-vertical')
+        .filter((p) => p.exerciceId !== 'tirage-vertical' && p.exerciceId !== 'squat-ou-presse')
         .flatMap((p): Prescription[] =>
           p.exerciceId === 'tractions-assistees'
             ? [{ exerciceId: 'tirage-vertical', series: 4, reps: '10-12', reposSecondes: 120 }]
@@ -343,7 +343,9 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
                   { exerciceId: 'developpe-incline-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
                   { exerciceId: 'extensions-triceps', series: 3, reps: '10-12', reposSecondes: 75 },
                 ]
-              : [p],
+              : p.exerciceId === 'curl-biceps-barre'
+                ? [{ ...p, series: 3, reposSecondes: 90 }]
+                : [p],
         ),
     })),
   },

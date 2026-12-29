@@ -31,7 +31,7 @@ semaine dure sept jours, de mardi à lundi). La semaine :
 | Jour | Séance |
 |---|---|
 | Lundi | repos (footing facile possible) |
-| Mardi | full body, avec tirages vertical et horizontal et pec deck (≈ 68 minutes) + marche inclinée |
+| Mardi | full body, avec tirages vertical et horizontal et pec deck (≈ 58 minutes, une heure maximum) + marche inclinée |
 | Mercredi | footing facile de 25 minutes, ou street |
 | Jeudi | full body : haut du corps, squat, soulevé de terre roumain, abdos (≈ 58 minutes) + marche inclinée |
 | Vendredi | repos |
@@ -48,7 +48,8 @@ mercredi 23 décembre, full body sans la presse à cuisses (séance de jambes le
 `EXCEPTIONS` et `JOURS_EXCEPTIONNELS`. Le mardi 29, le programme normal reprend. Dimanche 27 décembre :
 machine assistée en panne, curl barre et extensions triceps (3 × 10-12) à la place des tractions et
 des dips assistés (`dos-sans-machine`). Mardi 29 décembre : même panne, tirage vertical (4 séries) à la place des tractions, développé incliné
-haltères et extensions triceps à la place des dips (`fullbody-sans-machine`).
+haltères et extensions triceps à la place des dips, sans la presse à cuisses, pour une heure maximum
+(`fullbody-sans-machine`).
 
 Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois. Chaque exercice
 affiche ses séries, ses répétitions et son temps de repos (modifiable par pas de 15 secondes), la
