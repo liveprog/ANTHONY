@@ -5,6 +5,7 @@ import {
   exceptionPour,
   exceptionsAVenir,
   jourDuJour,
+  jourEffectif,
   libelleCycle,
   nomDuJour,
   reposPersonnalisesActifs,
@@ -108,10 +109,12 @@ export default function Programme({ nav }: { nav: Navigation }) {
           La semaine
         </Titre>
         <ul className="space-y-2">
-          {SEMAINE.map((jour) => {
-            const estAujourdhui = jour.jour === nomDuJour()
+          {SEMAINE.map((habituel) => {
+            const estAujourdhui = habituel.jour === nomDuJour()
+            // Le jour d'une exception montre la séance du jour, pas la séance habituelle.
+            const jour = jourEffectif(habituel.id)
             return (
-              <li key={jour.id}>
+              <li key={habituel.id}>
                 <Carte
                   onClick={() => nav.ouvrir({ type: 'jour', id: jour.id })}
                   className={`p-3.5 ${estAujourdhui ? 'ring-1 ring-lime-500/40' : ''}`}
@@ -124,7 +127,7 @@ export default function Programme({ nav }: { nav: Navigation }) {
                           : 'bg-ink-800 text-white/35'
                       }`}
                     >
-                      {jour.jour}
+                      {habituel.jour}
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2">

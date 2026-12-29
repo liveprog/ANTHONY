@@ -386,6 +386,19 @@ export function jourDuJour(date = new Date()): Jour {
   return SEMAINE.find((j) => j.jour === nom) ?? SEMAINE[0]
 }
 
+/**
+ * Un jour de la liste « La semaine » devient la séance d'exception si on est ce jour-là et qu'une
+ * exception est prévue : la case du mardi ouvre le footing ou la variante du jour, pas la séance habituelle.
+ */
+export function jourEffectif(id: string, date = new Date()): Jour {
+  const habituel = JOURS_PAR_ID[id]
+  const exception = exceptionPour(date)
+  if (exception && habituel && SEMAINE.some((j) => j.id === id) && habituel.jour === nomDuJour(date)) {
+    return JOURS_PAR_ID[exception.jourId] ?? habituel
+  }
+  return habituel
+}
+
 export function toutesLesPrescriptions(jour: Jour): Prescription[] {
   return jour.blocs.flatMap((b) => b.exercices)
 }
