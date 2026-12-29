@@ -31,7 +31,7 @@ semaine dure sept jours, de mardi à lundi). La semaine :
 | Jour | Séance |
 |---|---|
 | Lundi | repos (footing facile possible) |
-| Mardi | full body (≈ 50 minutes) + marche inclinée |
+| Mardi | full body, avec tirages vertical et horizontal et pec deck (≈ 68 minutes) + marche inclinée |
 | Mercredi | footing facile de 25 minutes, ou street |
 | Jeudi | full body : haut du corps, squat, soulevé de terre roumain, abdos (≈ 58 minutes) + marche inclinée |
 | Vendredi | repos |

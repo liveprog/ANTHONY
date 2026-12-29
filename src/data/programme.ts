@@ -102,7 +102,7 @@ export const SEMAINE: Jour[] = [
     type: 'seance',
     resume: 'Pecs, dos, jambes, épaules, bras + marche inclinée',
     court: 'full body',
-    duree: 'environ 50 minutes',
+    duree: 'environ 68 minutes',
     note: 'Séance complète sur tout le corps, suivie de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: [
       {
@@ -119,6 +119,9 @@ export const SEMAINE: Jour[] = [
           { exerciceId: 'squat-ou-presse', series: 3, reps: '10-12', reposSecondes: 120 },
           { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
           { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
+          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 75 },
           { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 90 },
         ],
       },
@@ -309,7 +312,7 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
     id: 'fullbody-sans-presse',
     jour: 'Mercredi',
     resume: 'Full body sans la presse + marche inclinée',
-    duree: 'environ 42 minutes',
+    duree: 'environ 60 minutes',
     note: 'Full body décalé au mercredi, sans la presse à cuisses : tu travailles les jambes le lendemain. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
     blocs: FULLBODY.blocs.map((b) => ({
       ...b,
