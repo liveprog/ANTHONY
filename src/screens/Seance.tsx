@@ -95,6 +95,28 @@ function creerSeance(jourId: string, seancesPassees: SeanceLog[]): SeanceLog {
   };
 }
 
+/**
+ * Une séance du jour a déjà des séries validées, mais le jour affiché n'est plus le même (programme
+ * modifié, exception, autre case choisie). On bâtit la nouvelle séance et on y reporte tout ce qui a été
+ * validé : les exercices communs gardent leurs séries, les autres exercices déjà commencés sont conservés.
+ */
+function fusionnerSeance(ancienne: SeanceLog, nouvelle: SeanceLog): SeanceLog {
+  const commences = new Map(
+    ancienne.exercices
+      .filter((e) => e.series.some((s) => s.validee))
+      .map((e) => [e.exerciceId, e]),
+  );
+  const dansNouvelle = new Set(nouvelle.exercices.map((e) => e.exerciceId));
+  return {
+    ...nouvelle,
+    id: ancienne.id,
+    exercices: [
+      ...nouvelle.exercices.map((e) => commences.get(e.exerciceId) ?? e),
+      ...[...commences.values()].filter((e) => !dansNouvelle.has(e.exerciceId)),
+    ],
+  };
+}
+
 function ChampNombre({
   valeur,
   onChange,
@@ -247,7 +269,12 @@ export default function Seance({
       enCours &&
       (enCours.jourId !== jourId || enCours.date !== dateDuJour())
     ) {
-      if (seriesValidees(enCours) > 0 && enCours.date === dateDuJour()) return;
+      if (seriesValidees(enCours) > 0 && enCours.date === dateDuJour()) {
+        storeSeanceEnCours.set(
+          fusionnerSeance(enCours, creerSeance(jourId, seances)),
+        );
+        return;
+      }
     }
     storeSeanceEnCours.set(creerSeance(jourId, seances));
     // seances n'est lu qu'au moment du préremplissage : pas besoin de recréer la séance s'il change.
