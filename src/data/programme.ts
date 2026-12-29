@@ -276,6 +276,12 @@ export const EXCEPTIONS: Exception[] = [
       'Cette semaine seulement : le full body est décalé à ce mercredi, sans la presse à cuisses pour garder les jambes fraîches avant le jeudi.',
   },
   {
+    date: '2026-12-29',
+    jourId: 'fullbody-sans-machine',
+    texte:
+      'Mardi 29 décembre seulement : la machine à tractions et dips assistés est en panne. Le tirage vertical remplace les tractions, le développé incliné haltères et les extensions triceps remplacent les dips.',
+  },
+  {
     date: '2026-12-27',
     jourId: 'dos-sans-machine',
     texte:
@@ -317,6 +323,28 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
     blocs: FULLBODY.blocs.map((b) => ({
       ...b,
       exercices: b.exercices.filter((p) => p.exerciceId !== 'squat-ou-presse'),
+    })),
+  },
+  {
+    ...FULLBODY,
+    id: 'fullbody-sans-machine',
+    resume: 'Full body sans machine assistée + marche inclinée',
+    duree: 'environ 68 minutes',
+    note: 'Full body du mardi 29 décembre. La machine à tractions et dips assistés ne marche pas : le tirage vertical (4 séries) remplace les tractions, le développé incliné haltères et les extensions triceps remplacent les dips.',
+    blocs: FULLBODY.blocs.map((b) => ({
+      ...b,
+      exercices: b.exercices
+        .filter((p) => p.exerciceId !== 'tirage-vertical')
+        .flatMap((p): Prescription[] =>
+          p.exerciceId === 'tractions-assistees'
+            ? [{ exerciceId: 'tirage-vertical', series: 4, reps: '10-12', reposSecondes: 120 }]
+            : p.exerciceId === 'dips-assistes'
+              ? [
+                  { exerciceId: 'developpe-incline-halteres', series: 3, reps: '10-12', reposSecondes: 120 },
+                  { exerciceId: 'extensions-triceps', series: 3, reps: '10-12', reposSecondes: 75 },
+                ]
+              : [p],
+        ),
     })),
   },
   {
