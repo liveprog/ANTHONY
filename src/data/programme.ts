@@ -84,6 +84,37 @@ function marche(): Bloc {
   }
 }
 
+/**
+ * Séance Pull : tous les mouvements où l'on tire (dos, arrière des épaules, biceps). 40 minutes maximum
+ * de salle, avec des repos adaptés : 1 min 30 sur les tirages, 1 minute sur les isolations.
+ */
+function jourPull(id: string, jour: string): Jour {
+  return {
+    id,
+    jour,
+    titre: 'Pull',
+    type: 'seance',
+    resume: 'Dos, arrière des épaules, biceps + marche inclinée',
+    court: 'pull',
+    duree: 'environ 38 minutes',
+    note: 'Pull : tous les mouvements où tu tires vers toi. Dos en premier, quand tu es frais, puis arrière des épaules et biceps, en 40 minutes maximum, suivis de la marche inclinée de 30 minutes. Les temps de repos sont adaptés : 1 min 30 sur les tirages, 1 minute sur les isolations.',
+    blocs: [
+      {
+        titre: 'Séance',
+        exercices: [
+          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'rowing-machine', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'pull-over-poulie', series: 3, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'pec-deck-inverse', series: 3, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 75 },
+        ],
+      },
+      marche(),
+    ],
+  }
+}
+
 export const SEMAINE: Jour[] = [
   {
     id: 'repos-lundi',
@@ -95,39 +126,7 @@ export const SEMAINE: Jour[] = [
     blocs: [],
     note: 'Jour de repos. Si tu en as envie, un footing facile est possible : allure de conversation, sans chercher la performance.',
   },
-  {
-    id: 'fullbody-mardi',
-    jour: 'Mardi',
-    titre: 'Full body',
-    type: 'seance',
-    resume: 'Pecs, dos, jambes, épaules, bras + marche inclinée',
-    court: 'full body',
-    duree: 'environ 58 minutes',
-    note: 'Séance complète sur tout le corps, suivie de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
-    blocs: [
-      {
-        titre: 'Séance',
-        exercices: [
-          { exerciceId: 'developpe-couche-barre', series: 3, reps: '10-12', reposSecondes: 150 },
-          {
-            exerciceId: 'tractions-assistees',
-            series: 3,
-            reps: '8',
-            reposSecondes: 120,
-            chargeDepart: 35,
-          },
-          { exerciceId: 'squat-ou-presse', series: 3, reps: '10-12', reposSecondes: 120 },
-          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 90 },
-          { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
-          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 90 },
-          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
-          { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 60 },
-          { exerciceId: 'curl-biceps-barre', series: 2, reps: '10-12', reposSecondes: 60 },
-        ],
-      },
-      marche(),
-    ],
-  },
+  jourPull('pull-mardi', 'Mardi'),
   {
     id: 'footing-mercredi',
     jour: 'Mercredi',
@@ -225,6 +224,47 @@ export const SEMAINE: Jour[] = [
       marche(),
     ],
   },
+  jourPull('pull-dimanche', 'Dimanche'),
+]
+
+/**
+ * Anciennes séances du mardi (full body) et du dimanche (dos) : plus dans la semaine, mais gardées car
+ * les variantes datées du 23, 27 et 29 décembre en sont dérivées.
+ */
+const ANCIENS_JOURS: Jour[] = [
+  {
+    id: 'fullbody-mardi',
+    jour: 'Mardi',
+    titre: 'Full body',
+    type: 'seance',
+    resume: 'Pecs, dos, jambes, épaules, bras + marche inclinée',
+    court: 'full body',
+    duree: 'environ 58 minutes',
+    note: 'Séance complète sur tout le corps, suivie de la marche inclinée de 30 minutes. Pour les tractions et les dips assistés, la charge notée est le poids d’assistance : plus il est bas, plus tu progresses.',
+    blocs: [
+      {
+        titre: 'Séance',
+        exercices: [
+          { exerciceId: 'developpe-couche-barre', series: 3, reps: '10-12', reposSecondes: 150 },
+          {
+            exerciceId: 'tractions-assistees',
+            series: 3,
+            reps: '8',
+            reposSecondes: 120,
+            chargeDepart: 35,
+          },
+          { exerciceId: 'squat-ou-presse', series: 3, reps: '10-12', reposSecondes: 120 },
+          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'dips-assistes', series: 3, reps: '8', reposSecondes: 120 },
+          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'pec-deck', series: 2, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'curl-biceps-barre', series: 2, reps: '10-12', reposSecondes: 60 },
+        ],
+      },
+      marche(),
+    ],
+  },
   {
     id: 'dos-dimanche',
     jour: 'Dimanche',
@@ -316,8 +356,8 @@ export function exceptionPour(date = new Date()): Exception | undefined {
  * mercredi 23 décembre 2026, sans la presse à cuisses, et la séance dos du dimanche 27 décembre 2026,
  * sans la machine assistée (en panne) : curl barre et extensions triceps à la place des tractions et des dips assistés.
  */
-const FULLBODY = SEMAINE.find((j) => j.id === 'fullbody-mardi') as Jour
-const DOS = SEMAINE.find((j) => j.id === 'dos-dimanche') as Jour
+const FULLBODY = ANCIENS_JOURS.find((j) => j.id === 'fullbody-mardi') as Jour
+const DOS = ANCIENS_JOURS.find((j) => j.id === 'dos-dimanche') as Jour
 export const JOURS_EXCEPTIONNELS: Jour[] = [
   {
     ...FULLBODY,
@@ -331,30 +371,7 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
       exercices: b.exercices.filter((p) => p.exerciceId !== 'squat-ou-presse'),
     })),
   },
-  {
-    id: 'pull-mercredi',
-    jour: 'Mercredi',
-    titre: 'Pull',
-    type: 'seance',
-    resume: 'Dos, arrière des épaules, biceps + marche inclinée',
-    court: 'pull',
-    duree: 'environ 38 minutes',
-    note: 'Pull : tous les mouvements où tu tires vers toi. Dos en premier, quand tu es frais, puis arrière des épaules et biceps, en 40 minutes maximum, suivis de la marche inclinée de 30 minutes. Les temps de repos sont adaptés : 1 min 30 sur les tirages, 1 minute sur les isolations.',
-    blocs: [
-      {
-        titre: 'Séance',
-        exercices: [
-          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 90 },
-          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
-          { exerciceId: 'rowing-machine', series: 3, reps: '10-12', reposSecondes: 90 },
-          { exerciceId: 'pull-over-poulie', series: 3, reps: '12-15', reposSecondes: 60 },
-          { exerciceId: 'pec-deck-inverse', series: 3, reps: '12-15', reposSecondes: 60 },
-          { exerciceId: 'curl-biceps-barre', series: 3, reps: '10-12', reposSecondes: 75 },
-        ],
-      },
-      marche(),
-    ],
-  },
+  jourPull('pull-mercredi', 'Mercredi'),
   {
     ...FULLBODY,
     id: 'fullbody-sans-machine',
@@ -398,7 +415,7 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
 ]
 
 export const JOURS_PAR_ID: Record<string, Jour> = Object.fromEntries(
-  [...SEMAINE, ...JOURS_EXCEPTIONNELS].map((j) => [j.id, j]),
+  [...SEMAINE, ...ANCIENS_JOURS, ...JOURS_EXCEPTIONNELS].map((j) => [j.id, j]),
 )
 
 /** Index JS getDay() (0 = dimanche) -> nom du jour, tel qu'écrit dans `jour`. */
@@ -482,9 +499,14 @@ export const REGLES = [
       'Quand tu atteins le haut de la fourchette de répétitions sur toutes les séries, l’application te propose 2,5 kg de plus à la séance suivante. Pour les tractions et les dips assistés, elle te propose 5 kg d’assistance en moins. Sinon, tu gardes la même charge.',
   },
   {
-    titre: 'Tractions et dips à chaque séance',
+    titre: 'Quarante minutes maximum',
     texte:
-      'À chaque séance de salle : 3 séries de 8 tractions assistées et 3 séries de 8 dips assistés, avec 1 ou 2 répétitions en réserve (sans aller à l’échec). Dès que tu fais 3 séries de 8 propres, l’assistance baisse de 5 kg.',
+      'Chaque séance de salle tient en 40 minutes maximum, hors marche inclinée, avec des temps de repos adaptés à chaque exercice. Les séances Pull sont en place, Push et Legs suivent.',
+  },
+  {
+    titre: 'Tractions et dips',
+    texte:
+      'Jeudi et samedi : 3 séries de 8 tractions assistées et 3 séries de 8 dips assistés, avec 1 ou 2 répétitions en réserve (sans aller à l’échec). Dès que tu fais 3 séries de 8 propres, l’assistance baisse de 5 kg.',
   },
   {
     titre: 'Tractions et dips assistés',

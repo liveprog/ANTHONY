@@ -31,12 +31,12 @@ semaine dure sept jours, de mardi à lundi). La semaine :
 | Jour | Séance |
 |---|---|
 | Lundi | repos (footing facile possible) |
-| Mardi | full body, avec tirages vertical et horizontal et pec deck (≈ 58 minutes, une heure maximum) + marche inclinée |
+| Mardi | **Pull** : tirage vertical, tirage horizontal, rowing machine, pull-over poulie, pec deck inversé, curl barre (≈ 38 minutes) + marche inclinée |
 | Mercredi | footing facile de 25 minutes, ou street |
 | Jeudi | full body : haut du corps, squat, soulevé de terre roumain, abdos (≈ 58 minutes) + marche inclinée |
 | Vendredi | repos |
 | Samedi | pecs, épaules, dips, tractions (≈ 56 minutes) + marche inclinée |
-| Dimanche | tractions, dips, dos, abdos (≈ 46 minutes) + marche inclinée |
+| Dimanche | **Pull**, la même séance que le mardi (≈ 38 minutes) + marche inclinée |
 
 **3 séries de 8 tractions assistées et 3 séries de 8 dips assistés à chaque séance de salle**, sans
 aller à l'échec : dès que les 3 séries de 8 sont propres, l'assistance baisse de 5 kg. Pour faire
