@@ -30,18 +30,18 @@ semaine dure sept jours, de mardi à lundi). La semaine :
 
 | Jour | Séance |
 |---|---|
-| Lundi | repos (footing facile possible) |
+| Lundi | **Push** : développé couché barre, incliné haltères, militaire haltères, élévations latérales, pec deck, extensions triceps (≈ 38 minutes) + marche inclinée |
 | Mardi | **Pull** : tirage vertical, tirage horizontal, rowing machine, pull-over poulie, pec deck inversé, curl barre (≈ 38 minutes) + marche inclinée |
 | Mercredi | footing facile de 25 minutes, ou street |
 | Jeudi | full body : haut du corps, squat, soulevé de terre roumain, abdos (≈ 58 minutes) + marche inclinée |
-| Vendredi | repos |
-| Samedi | pecs, épaules, dips, tractions (≈ 56 minutes) + marche inclinée |
-| Dimanche | **Pull**, la même séance que le mardi (≈ 38 minutes) + marche inclinée |
+| Vendredi | **Push**, la même séance que le lundi (≈ 38 minutes) + marche inclinée |
+| Samedi | **Pull**, la même séance que le mardi (≈ 38 minutes) + marche inclinée |
+| Dimanche | repos |
 
-**3 séries de 8 tractions assistées et 3 séries de 8 dips assistés à chaque séance de salle**, sans
-aller à l'échec : dès que les 3 séries de 8 sont propres, l'assistance baisse de 5 kg. Pour faire
-de la place, les mollets (jeudi), les extensions triceps (samedi) et le curl marteau (dimanche)
-ne sont plus au programme (ils restent dans le catalogue, avec leur historique).
+Une seule séance de jambes par semaine : la séance Legs du jeudi reste à construire, le full body est
+encore en place ce jour-là. C'est aussi la seule séance avec les **tractions et les dips assistés**
+(3 séries de 8, sans aller à l'échec). Les exercices retirés du programme restent dans le catalogue,
+avec leur historique.
 
 Cette semaine seulement (exceptions datées) : mardi 22 décembre, footing à la place de la salle ;
 mercredi 23 décembre, full body sans la presse à cuisses (séance de jambes le lendemain), via

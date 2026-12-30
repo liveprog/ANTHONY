@@ -47,13 +47,13 @@ export type Jour = {
  * Les exercices ne changent pas pendant ces huit semaines ; seules les charges progressent.
  *
  * La semaine va du lundi au dimanche (c'est l'ordre d'affichage) :
- *   lundi     repos (footing facile possible)
- *   mardi     full body + marche inclinée
+ *   lundi     Push + marche inclinée
+ *   mardi     Pull + marche inclinée
  *   mercredi  footing facile de 25 minutes, ou street
- *   jeudi     full body (surtout haut du corps, 2 exercices de jambes, abdos) + marche inclinée
- *   vendredi  repos
- *   samedi    pecs, épaules, triceps + marche inclinée
- *   dimanche  dos, biceps, abdos + marche inclinée
+ *   jeudi     full body + marche inclinée (à remplacer par la séance Legs, une seule par semaine)
+ *   vendredi  Push + marche inclinée
+ *   samedi    Pull + marche inclinée
+ *   dimanche  repos
  *
  * Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois avec son repos.
  * Le mécanisme `enchainement` reste dans le code mais n'est plus utilisé.
@@ -97,7 +97,7 @@ function jourPull(id: string, jour: string): Jour {
     resume: 'Dos, arrière des épaules, biceps + marche inclinée',
     court: 'pull',
     duree: 'environ 38 minutes',
-    note: 'Pull : tous les mouvements où tu tires vers toi. Dos en premier, quand tu es frais, puis arrière des épaules et biceps, en 40 minutes maximum, suivis de la marche inclinée de 30 minutes. Les temps de repos sont adaptés : 1 min 30 sur les tirages, 1 minute sur les isolations.',
+    note: 'Pull : tous les mouvements où tu tires vers toi. Dos en premier, quand tu es frais, puis arrière des épaules et biceps, en 40 minutes maximum, suivis de la marche inclinée de 30 minutes. Les temps de repos sont adaptés : 1 minute 30 sur les tirages, 1 minute sur les isolations.',
     blocs: [
       {
         titre: 'Séance',
@@ -115,17 +115,39 @@ function jourPull(id: string, jour: string): Jour {
   }
 }
 
+/**
+ * Séance Push : tous les mouvements où l'on pousse (pecs, épaules, triceps). 40 minutes maximum de
+ * salle. Couché à la barre pour la force, incliné aux haltères pour un autre angle et plus de ressenti.
+ */
+function jourPush(id: string, jour: string): Jour {
+  return {
+    id,
+    jour,
+    titre: 'Push',
+    type: 'seance',
+    resume: 'Pecs, épaules, triceps + marche inclinée',
+    court: 'push',
+    duree: 'environ 38 minutes',
+    note: 'Push : tous les mouvements où tu pousses. Couché à la barre en premier pour la force, puis incliné aux haltères, épaules, isolation des pecs et triceps, en 40 minutes maximum, suivis de la marche inclinée de 30 minutes. Pour sentir tes pecs au couché : omoplates serrées contre le banc, poitrine sortie, descente en 3 secondes.',
+    blocs: [
+      {
+        titre: 'Séance',
+        exercices: [
+          { exerciceId: 'developpe-couche-barre', series: 3, reps: '8-10', reposSecondes: 120 },
+          { exerciceId: 'developpe-incline-halteres', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'developpe-militaire-halteres', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'elevations-laterales', series: 3, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'pec-deck', series: 3, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'extensions-triceps', series: 3, reps: '10-12', reposSecondes: 60 },
+        ],
+      },
+      marche(),
+    ],
+  }
+}
+
 export const SEMAINE: Jour[] = [
-  {
-    id: 'repos-lundi',
-    jour: 'Lundi',
-    titre: 'Repos',
-    type: 'repos',
-    resume: 'Footing facile possible',
-    court: 'repos',
-    blocs: [],
-    note: 'Jour de repos. Si tu en as envie, un footing facile est possible : allure de conversation, sans chercher la performance.',
-  },
+  jourPush('push-lundi', 'Lundi'),
   jourPull('pull-mardi', 'Mardi'),
   {
     id: 'footing-mercredi',
@@ -184,16 +206,25 @@ export const SEMAINE: Jour[] = [
       marche(),
     ],
   },
+  jourPush('push-vendredi', 'Vendredi'),
+  jourPull('pull-samedi', 'Samedi'),
   {
-    id: 'repos-vendredi',
-    jour: 'Vendredi',
+    id: 'repos-dimanche',
+    jour: 'Dimanche',
     titre: 'Repos',
     type: 'repos',
     resume: 'Récupération',
     court: 'repos',
     blocs: [],
-    note: 'Jour de repos complet : il prépare le week-end, qui compte deux séances.',
+    note: 'Jour de repos complet : la semaine reprend lundi avec le Push.',
   },
+]
+
+/**
+ * Anciennes séances du mardi (full body), du samedi (pecs, épaules) et du dimanche (dos) : plus dans la
+ * semaine, mais gardées car les variantes datées du 23, 27 et 29 décembre dérivent du mardi et du dimanche.
+ */
+const ANCIENS_JOURS: Jour[] = [
   {
     id: 'haut-samedi',
     jour: 'Samedi',
@@ -224,14 +255,6 @@ export const SEMAINE: Jour[] = [
       marche(),
     ],
   },
-  jourPull('pull-dimanche', 'Dimanche'),
-]
-
-/**
- * Anciennes séances du mardi (full body) et du dimanche (dos) : plus dans la semaine, mais gardées car
- * les variantes datées du 23, 27 et 29 décembre en sont dérivées.
- */
-const ANCIENS_JOURS: Jour[] = [
   {
     id: 'fullbody-mardi',
     jour: 'Mardi',
@@ -501,12 +524,12 @@ export const REGLES = [
   {
     titre: 'Quarante minutes maximum',
     texte:
-      'Chaque séance de salle tient en 40 minutes maximum, hors marche inclinée, avec des temps de repos adaptés à chaque exercice. Les séances Pull sont en place, Push et Legs suivent.',
+      'Les séances Push et Pull tiennent en 40 minutes maximum, hors marche inclinée, avec des temps de repos adaptés à chaque exercice.',
   },
   {
     titre: 'Tractions et dips',
     texte:
-      'Jeudi et samedi : 3 séries de 8 tractions assistées et 3 séries de 8 dips assistés, avec 1 ou 2 répétitions en réserve (sans aller à l’échec). Dès que tu fais 3 séries de 8 propres, l’assistance baisse de 5 kg.',
+      'Le jeudi : 3 séries de 8 tractions assistées et 3 séries de 8 dips assistés, avec 1 ou 2 répétitions en réserve (sans aller à l’échec). Dès que tu fais 3 séries de 8 propres, l’assistance baisse de 5 kg.',
   },
   {
     titre: 'Tractions et dips assistés',
