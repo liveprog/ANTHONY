@@ -152,6 +152,21 @@ export const ETAPES: Record<string, string[]> = {
     'Tire vers le front en écartant les mains, coudes au-dessus des poignets, et serre une seconde.',
     'Reviens en contrôlant, sans laisser les épaules partir vers l’avant.',
   ],
+  'rowing-machine': [
+    'Assis, poitrine collée au pad, poignées en mains, bras tendus : laisse les dorsaux s’étirer.',
+    'Tire les coudes vers l’arrière, le long du corps, et serre les omoplates une demi-seconde.',
+    'Reviens en 2 à 3 secondes jusqu’à l’extension complète, sans décoller la poitrine.',
+  ],
+  'pull-over-poulie': [
+    'Face à la poulie haute, bras presque tendus, buste légèrement penché, ventre gainé.',
+    'Descends les bras vers les cuisses en gardant les coudes quasi tendus et serre les dorsaux.',
+    'Remonte en 3 secondes jusqu’à sentir l’étirement sous les aisselles.',
+  ],
+  'pec-deck-inverse': [
+    'Assis face au pad, poitrine contre le dossier, poignées à hauteur des épaules, coudes à peine fléchis.',
+    'Ouvre les bras vers l’arrière et serre les omoplates une demi-seconde, sans hausser les épaules.',
+    'Reviens en 3 secondes, sans laisser la charge claquer.',
+  ],
   'curl-marteau': [
     'Debout, haltères en prise neutre, paumes face à face, coudes collés au buste.',
     'Monte sans balancier et serre une demi-seconde en haut.',

@@ -19,7 +19,7 @@ import {
 } from '../lib/donnees'
 import { estEnchaine, joursAvecExercice, libellePrescription, libelleRepos } from '../data/programme'
 import { EtiquetteEchec } from './JourDetail'
-import { formaterDateCourte, nombre } from '../lib/format'
+import { formaterDateCourte, formaterDuree, nombre } from '../lib/format'
 
 function Legende() {
   const items: { couleur: string; libelle: string }[] = [
@@ -222,7 +222,7 @@ export default function FicheExercice({
             <Carte className="p-4">
               <p className="text-[13px] text-white/50">
                 Cet exercice n’est pas dans le programme de la semaine : il garde le repos par
-                défaut de sa catégorie ({reposDe('', ex.id, repos)} s).
+                défaut de sa catégorie ({formaterDuree(reposDe('', ex.id, repos))}).
               </p>
             </Carte>
           ) : (

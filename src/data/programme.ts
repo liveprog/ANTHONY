@@ -276,6 +276,12 @@ export const EXCEPTIONS: Exception[] = [
       'Cette semaine seulement : le full body est décalé à ce mercredi, sans la presse à cuisses pour garder les jambes fraîches avant le jeudi.',
   },
   {
+    date: '2026-12-30',
+    jourId: 'pull-mercredi',
+    texte:
+      'Mercredi 30 décembre seulement : séance Pull (dos, arrière des épaules, biceps) à la place du footing, en 40 minutes maximum.',
+  },
+  {
     date: '2026-12-29',
     jourId: 'fullbody-sans-machine',
     texte:
@@ -324,6 +330,31 @@ export const JOURS_EXCEPTIONNELS: Jour[] = [
       ...b,
       exercices: b.exercices.filter((p) => p.exerciceId !== 'squat-ou-presse'),
     })),
+  },
+  {
+    id: 'pull-mercredi',
+    jour: 'Mercredi',
+    titre: 'Pull',
+    type: 'seance',
+    resume: 'Dos, arrière des épaules, biceps + marche inclinée',
+    court: 'pull',
+    duree: 'environ 36 minutes',
+    note: 'Pull : tous les mouvements où tu tires vers toi. Dos en premier, quand tu es frais, puis arrière des épaules, biceps et abdos, en 40 minutes maximum, suivis de la marche inclinée de 30 minutes. Les temps de repos sont adaptés : 1 min 30 sur les tirages, 1 minute sur les isolations.',
+    blocs: [
+      {
+        titre: 'Séance',
+        exercices: [
+          { exerciceId: 'tirage-vertical', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'tirage-horizontal', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'rowing-machine', series: 3, reps: '10-12', reposSecondes: 90 },
+          { exerciceId: 'pull-over-poulie', series: 2, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'pec-deck-inverse', series: 2, reps: '12-15', reposSecondes: 60 },
+          { exerciceId: 'curl-biceps-barre', series: 2, reps: '10-12', reposSecondes: 75 },
+          { exerciceId: 'crunch-poulie-haute', series: 2, reps: '15', reposSecondes: 60 },
+        ],
+      },
+      marche(),
+    ],
   },
   {
     ...FULLBODY,

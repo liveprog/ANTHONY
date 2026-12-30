@@ -49,7 +49,8 @@ mercredi 23 décembre, full body sans la presse à cuisses (séance de jambes le
 machine assistée en panne, curl barre et extensions triceps (3 × 10-12) à la place des tractions et
 des dips assistés (`dos-sans-machine`). Mardi 29 décembre : même panne, tirage vertical (4 séries) à la place des tractions, développé incliné
 haltères et extensions triceps à la place des dips, sans la presse à cuisses, pour une heure maximum
-(`fullbody-sans-machine`).
+(`fullbody-sans-machine`). Mercredi 30 décembre : séance Pull (40 minutes maximum) à la place du footing (`pull-mercredi`), avec trois
+nouveaux exercices : rowing machine poitrine appuyée, pull-over à la poulie haute, pec deck inversé.
 
 Pas d'enchaînements ni de supersets : la salle est partagée, un exercice à la fois. Chaque exercice
 affiche ses séries, ses répétitions et son temps de repos (modifiable par pas de 15 secondes), la

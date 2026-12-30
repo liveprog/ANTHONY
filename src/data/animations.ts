@@ -1743,6 +1743,47 @@ export const ANIMATIONS: Record<string, Animation> = {
   },
 }
 
+ANIMATIONS['rowing-machine'] = {
+  ...ANIMATIONS['tirage-horizontal'],
+  phases: ANIMATIONS['tirage-horizontal'].phases.map((ph, i) => ({
+    ...ph,
+    nom: ['Bras tendus, poitrine au pad', 'Coudes en arrière, omoplates serrées', 'Retour lent'][i] ?? ph.nom,
+    pose: { ...ph.pose, torse: ph.pose.torse + 14 },
+  })),
+}
+
+ANIMATIONS['pull-over-poulie'] = {
+  vue: 'cote',
+  materiel: ['poulie-haute'],
+  phases: [
+    {
+      nom: 'Bras presque tendus devant, dorsaux étirés',
+      duree: 900,
+      pose: debout({ torse: 12, brasHaut: 150, brasBas: 156 }),
+    },
+    {
+      nom: 'Bras vers les cuisses, dorsaux serrés',
+      duree: 900,
+      pose: debout({ torse: 18, brasHaut: 14, brasBas: 16 }),
+    },
+    {
+      nom: 'Retour lent',
+      duree: 1200,
+      pose: debout({ torse: 12, brasHaut: 150, brasBas: 156 }),
+    },
+  ],
+}
+
+ANIMATIONS['pec-deck-inverse'] = {
+  vue: 'face',
+  materiel: [],
+  phases: [
+    { nom: 'Bras devant, omoplates écartées', duree: 900, pose: debout({ brasHaut: 38, brasBas: 52 }) },
+    { nom: 'Bras ouverts, omoplates serrées', duree: 900, pose: debout({ brasHaut: 92, brasBas: 98 }) },
+    { nom: 'Retour lent', duree: 1200, pose: debout({ brasHaut: 38, brasBas: 52 }) },
+  ],
+}
+
 export function animationDe(exerciceId: string): Animation | null {
   return ANIMATIONS[exerciceId] ?? null
 }
